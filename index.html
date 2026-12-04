@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VC Peelpush — Kantinescherm</title>
+<link rel="icon" href="images/peelpush-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<!--
+====================================================================
+VC PEELPUSH KANTINESCHERM — HANDLEIDING
+====================================================================
+
+SLIDES AANPASSEN:
+  Open admin.html (bijv. https://<account>.github.io/<repo>/admin.html).
+  Daar voeg je slides toe, pas je tekst en afbeeldingen aan, zet je
+  slides aan/uit en publiceer je met één klik. Het kantinescherm
+  haalt wijzigingen binnen enkele minuten zelf op.
+
+BESTANDEN:
+  index.html   – dit scherm (opmaak + afspelen). Zelden aanpassen.
+  slides.js    – de inhoud van alle slides (geschreven door admin.html).
+  admin.html   – de beheerpagina.
+  images/      – alle afbeeldingen.
+
+BEDIENING OP HET SCHERM (toetsenbord):
+  → / ←   volgende / vorige slide
+  spatie  pauzeren / hervatten
+
+UITSLAGEN:
+  Dames 1–8, Heren 1–3 en Jeugd gebruiken dezelfde Nevobo-feed en
+  worden iedere 5 minuten ververst.
+
+HUISSTIJL:
+- Primair lettertype: Montserrat
+- Donkerblauw + Peelpush-geel
+- Grote typografie, weinig tekst, goed leesbaar op afstand
+====================================================================
+-->
+<style>
+:root{--navy:#002847;--navy-deep:#001a30;--navy-light:#0c3a63;--gold:#fdc300;--gold-deep:#d9a800;--white:#fff;--muted:rgba(255,255,255,.74);--font:'Montserrat',Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--navy);font-family:var(--font);color:var(--white)}
+#stage{position:relative;width:100vw;height:100vh}
+.slide{position:absolute;inset:0;display:flex;opacity:0;visibility:hidden;background:radial-gradient(120% 130% at 15% 10%,var(--navy-light) 0%,var(--navy) 45%,var(--navy-deep) 100%);transform:scale(1.02);transition:opacity .8s ease,transform 1.1s ease;overflow:hidden}
+.slide.active{opacity:1;visibility:visible;transform:scale(1)}
+.title{margin:0;color:var(--gold);font-weight:900;text-transform:uppercase;line-height:1.04;letter-spacing:-1px;text-shadow:0 3px 18px rgba(0,0,0,.35)}
+.eyebrow{color:var(--gold);font-weight:800;text-transform:uppercase;letter-spacing:1.5px;font-size:clamp(.9rem,1.5vw,1.2rem)}
+#progress{position:fixed;left:0;bottom:0;height:5px;width:0;background:var(--gold);z-index:50}
+.stroke{position:absolute;pointer-events:none;z-index:0}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(253,195,0,.32);border-radius:24px;box-shadow:0 25px 70px rgba(0,0,0,.35)}
+.small-note{color:var(--muted);font-size:clamp(.8rem,1vw,1rem)}
+/* WELKOM */
+.slide-welcome{align-items:center;justify-content:center}
+.slide-welcome .s1{top:-6vh;left:-10vw;width:34vw}
+.slide-welcome .s2{top:16vh;left:-16vw;width:26vw;opacity:.65}
+.welcome-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:1.2rem;text-align:center;margin:0 auto;max-width:min(72vw,980px);padding-top:2vh}
+.welcome-logo{width:clamp(190px,19vw,320px);filter:drop-shadow(0 10px 30px rgba(0,0,0,.4))}
+.welcome-title{font-size:clamp(2rem,4.7vw,4.2rem);white-space:nowrap}
+.hero-player{position:absolute;right:-2vw;bottom:-2vh;height:91vh;z-index:1;filter:drop-shadow(0 20px 30px rgba(0,0,0,.45));opacity:.98}
+/* EVENT */
+.slide-event{align-items:center;justify-content:space-between;padding:5vh 7vw;gap:5vw}
+.event-copy{max-width:48%;min-width:0;position:relative;z-index:2}
+.event-copy .title{font-size:clamp(2.2rem,5vw,5rem);margin:.5rem 0 1.2rem}
+.event-copy p{max-width:32rem;color:var(--muted);font-size:clamp(1rem,1.6vw,1.35rem);line-height:1.5}
+.event-details{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:2rem}
+.event-details strong{background:var(--gold);color:var(--navy-deep);padding:.7rem 1rem;border-radius:10px;font-size:clamp(.85rem,1.3vw,1.1rem)}
+.event-note{margin-top:1rem;color:var(--muted);font-size:clamp(.8rem,1.15vw,1.05rem);font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.event-poster{height:82vh;max-width:47%;border:3px solid var(--gold);border-radius:20px;overflow:hidden;box-shadow:0 25px 70px rgba(0,0,0,.5)}
+.event-poster img{width:100%;height:100%;object-fit:cover;display:block}
+/* SPELER */
+.slide-player{align-items:center;justify-content:space-between;padding:6vh 7vw;gap:4vw}
+.player-copy{max-width:48%;z-index:2}
+.player-copy .title{font-size:clamp(2rem,5vw,5.2rem);margin:.4rem 0 1rem}
+.player-name{font-size:clamp(1.3rem,2.4vw,2.4rem);font-weight:800}
+.player-bio{max-width:34ch;color:var(--gold);font-size:clamp(1rem,1.5vw,1.3rem);line-height:1.55}
+.player-photo{height:90vh;max-width:52vw;object-fit:contain;filter:drop-shadow(0 20px 30px rgba(0,0,0,.45))}
+/* UITSLAGEN */
+.slide-results{flex-direction:column;padding:5vh 7vw;gap:1.5rem}
+.results-head{display:flex;align-items:end;justify-content:space-between;gap:2rem}
+.results-head .title{font-size:clamp(2rem,4vw,3.5rem)}
+.results-club{color:var(--muted);font-size:clamp(.85rem,1.2vw,1.05rem);font-weight:700}
+.feed-list{display:grid;grid-template-columns:1fr 1fr;gap:.65rem 1rem;overflow:hidden;flex:1;min-height:0}
+.feed-row{display:grid;grid-template-columns:7.2rem minmax(0,1fr) auto;gap:1rem;align-items:center;background:rgba(255,255,255,.06);border-left:5px solid var(--gold);border-radius:14px;padding:.85rem 1.1rem;min-height:92px}
+.feed-date{color:var(--gold);font-weight:800;font-size:clamp(.8rem,1.05vw,1rem);text-transform:capitalize;line-height:1.2}
+.feed-match{min-width:0}
+.feed-team{font-weight:900;font-size:clamp(.95rem,1.35vw,1.2rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feed-opponent{color:var(--muted);font-size:clamp(.78rem,1vw,.95rem);margin-top:.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feed-score{color:var(--gold);font-weight:900;font-size:clamp(1.65rem,2.8vw,2.5rem);line-height:1;white-space:nowrap;min-width:4.4rem;text-align:center}
+.feed-empty{color:var(--muted);font-size:clamp(1rem,1.5vw,1.3rem);font-style:italic}
+/* Herenpagina's tonen één grote, goed leesbare uitslag. */
+.feed-list.single-result{grid-template-columns:minmax(0,1fr);align-content:center}
+.feed-list.single-result .feed-row{grid-template-columns:10rem minmax(0,1fr) auto;min-height:clamp(130px,22vh,220px);padding:1.5rem 2rem;gap:1.5rem}
+.feed-list.single-result .feed-date{font-size:clamp(1rem,1.6vw,1.35rem)}
+.feed-list.single-result .feed-team{font-size:clamp(1.35rem,2.5vw,2.6rem)}
+.feed-list.single-result .feed-opponent{font-size:clamp(1.05rem,1.7vw,1.6rem)}
+.feed-list.single-result .feed-score{font-size:clamp(2.3rem,4vw,4rem);min-width:6rem}
+.feed-list.youth-results{align-content:start}
+@media(max-width:1100px){
+.feed-list{grid-template-columns:1fr}
+}
+@media(max-width:900px){
+.feed-row{grid-template-columns:5.5rem minmax(0,1fr) auto}
+.feed-list.single-result .feed-row{grid-template-columns:5.5rem minmax(0,1fr) auto;padding:1rem;gap:.8rem}
+}
+
+/* Gecombineerde uitslagen: heren links, jeugd rechts. */
+.combined-team-results{gap:1rem}
+.team-columns{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;flex:1;min-height:0}
+.team-column{display:flex;flex-direction:column;min-height:0;gap:.7rem}
+.column-title{margin:0;color:var(--gold);font-size:clamp(1rem,1.5vw,1.4rem);font-weight:900;letter-spacing:1.5px}
+.team-result-list{display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:.65rem;flex:1;min-height:0}
+.team-result-list .feed-row{grid-template-columns:6.4rem minmax(0,1fr) auto;gap:.7rem;padding:.65rem .8rem;min-height:0}
+.team-result-list .feed-date{font-size:clamp(.72rem,.9vw,.95rem)}
+.team-result-list .feed-team{font-size:clamp(.8rem,1.1vw,1.15rem)}
+.team-result-list .feed-opponent{font-size:clamp(.72rem,.9vw,.95rem)}
+.team-result-list .feed-score{font-size:clamp(1.25rem,2vw,2rem);min-width:3.4rem}
+.feed-outcome{font-size:clamp(.68rem,.85vw,.9rem);font-weight:900;text-transform:uppercase;margin-top:.35rem;text-align:center}
+.feed-outcome.win{color:#70e1a1}
+.feed-outcome.loss{color:#ff9292}
+.feed-outcome.draw{color:var(--gold)}
+@media(max-width:900px){
+ .team-columns{gap:.7rem}
+ .team-result-list .feed-row{grid-template-columns:4.5rem minmax(0,1fr) auto;padding:.5rem;gap:.45rem}
+ .team-result-list .feed-date{font-size:.7rem}
+ .team-result-list .feed-team{font-size:.75rem}
+ .team-result-list .feed-opponent{font-size:.68rem}
+ .team-result-list .feed-score{font-size:1.1rem;min-width:2.8rem}
+ .feed-outcome{font-size:.65rem}
+}
+
+/* SPONSOR */
+.slide-sponsor{align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:6vh 7vw;gap:2rem}
+.sponsor-label{color:var(--gold);font-weight:800;text-transform:uppercase;letter-spacing:1.5px;font-size:clamp(.9rem,1.4vw,1.2rem)}
+.sponsor-logo{width:clamp(280px,43vw,650px);max-height:45vh;object-fit:contain;filter:drop-shadow(0 15px 35px rgba(0,0,0,.4))}
+.sponsor-title{font-size:clamp(1.5rem,3vw,2.5rem)}
+/* ACTIEFOTO'S — kader volgt automatisch de verhouding van de afbeelding */
+.slide-photos{flex-direction:column;align-items:center;justify-content:center;padding:5vh 6vw;gap:2.5rem}
+.photos-title{font-size:clamp(2rem,4vw,3.4rem);max-width:100%;text-align:center}
+.photo-grid{display:flex;align-items:center;justify-content:center;width:auto;height:auto;max-width:88vw;max-height:66vh;min-width:0;min-height:0}
+.photo-card{position:relative;overflow:hidden;width:fit-content;height:fit-content;max-width:88vw;max-height:66vh;border-radius:24px;border:2px solid rgba(253,195,0,.55);background:rgba(255,255,255,.05);box-shadow:0 25px 70px rgba(0,0,0,.45)}
+.photo-card img{display:block;width:auto;height:auto;max-width:calc(88vw - 4px);max-height:calc(66vh - 4px);object-fit:contain}
+.photo-label{position:absolute;left:0;right:0;bottom:0;padding:1.2rem;background:linear-gradient(transparent,rgba(0,0,0,.9));font-weight:800;font-size:clamp(.9rem,1.3vw,1.1rem)}
+/* DIKKE MIK */
+.slide-dikkemik{align-items:center;justify-content:center;text-align:center;padding:5vh 7vw}
+.dm-card{width:min(1050px,88vw);padding:5vh 7vw;border:3px solid var(--gold);border-radius:28px;background:linear-gradient(145deg,rgba(12,58,99,.96),rgba(0,26,48,.97));box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.dm-logo{width:clamp(120px,15vw,210px);max-height:20vh;object-fit:contain}
+.dm-small{color:var(--gold);font-weight:900;letter-spacing:2px;font-size:clamp(1rem,2vw,1.5rem);margin-top:1rem}
+.dm-card .title{font-size:clamp(2.4rem,5.5vw,5rem);margin:.5rem 0}
+.discount{display:inline-block;background:var(--gold);color:var(--navy-deep);font-weight:900;font-size:clamp(1.6rem,3.3vw,3rem);padding:.55rem 1.2rem;border-radius:14px;margin:1rem 0}
+.dm-card p{color:var(--muted);font-size:clamp(1rem,1.5vw,1.3rem);line-height:1.5}
+/* CTA */
+.slide-cta{align-items:center;justify-content:center;text-align:center;padding:6vh 7vw}
+.cta-content{width:min(1050px,90vw)}
+.cta-content .title{font-size:clamp(2.4rem,5.5vw,5rem);margin:.6rem 0 1rem}
+.cta-content p{max-width:750px;margin:0 auto;color:var(--muted);font-size:clamp(1rem,1.6vw,1.35rem);line-height:1.5}
+.cta-points{display:flex;justify-content:center;flex-wrap:wrap;gap:1rem;margin:2rem 0}
+.cta-points span{background:rgba(255,255,255,.07);border:1px solid rgba(253,195,0,.45);border-radius:14px;padding:1rem 1.3rem;font-weight:700;font-size:clamp(.85rem,1.3vw,1.1rem)}
+.cta-bottom{display:flex;align-items:center;justify-content:center;gap:3vw;margin-top:1.5rem}
+.cta-button{background:var(--gold);color:var(--navy-deep);padding:.9rem 1.5rem;border-radius:12px;font-weight:900;font-size:clamp(.95rem,1.4vw,1.2rem)}
+.qr-wrap{display:flex;flex-direction:column;align-items:center;gap:.5rem;background:#fff;padding:.7rem;border-radius:14px;box-shadow:0 15px 40px rgba(0,0,0,.35)}
+.qr-code{width:clamp(105px,10vw,145px);height:clamp(105px,10vw,145px);display:block}
+.qr-wrap span{color:var(--navy-deep);font-size:clamp(.65rem,1vw,.85rem);font-weight:800}
+/* SOCIAL */
+.slide-social{flex-direction:column;align-items:center;justify-content:center;gap:3rem;text-align:center}
+.social-title{font-size:clamp(2rem,4vw,3.5rem)}
+.social-grid{display:flex;justify-content:center;gap:clamp(2rem,7vw,7rem)}
+.social-item{display:flex;flex-direction:column;align-items:center;gap:1rem;width:clamp(220px,24vw,330px)}
+.social-icon{width:clamp(75px,8vw,115px);height:clamp(75px,8vw,115px);border-radius:24%;display:grid;place-items:center;font-weight:900;font-size:clamp(1.8rem,3vw,3rem);box-shadow:0 10px 25px rgba(0,0,0,.3)}
+.instagram{background:linear-gradient(135deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)}
+.facebook{background:#1877f2;border-radius:50%}
+.social-item span{color:var(--gold);font-weight:800;font-size:clamp(1rem,1.4vw,1.25rem)}
+.social-handle{color:var(--muted);font-size:clamp(.8rem,1.1vw,1rem)}
+@media(max-width:900px){
+.slide-event,.slide-player{flex-direction:column;justify-content:center;text-align:center}
+.event-copy,.player-copy{max-width:100%}
+.event-poster{height:42vh;max-width:65vw}
+.player-photo{height:43vh;max-width:70vw}
+.photo-grid{max-width:88vw;max-height:48vh;gap:.7rem}
+.photo-card{max-width:88vw;max-height:48vh}
+.photo-card img{max-width:calc(88vw - 4px);max-height:calc(48vh - 4px)}
+.cta-bottom{flex-direction:column}
+.social-grid{flex-direction:column;gap:1.5rem}
+}
+/* MEDEDELING (vrije slide met tekst en optioneel een afbeelding) */
+.slide-notice{align-items:center;justify-content:space-between;padding:6vh 7vw;gap:5vw}
+.notice-copy{flex:1;min-width:0;position:relative;z-index:2}
+.notice-copy .title{font-size:clamp(2.2rem,5vw,5rem);margin:.5rem 0 1.2rem}
+.notice-copy p{max-width:36rem;margin:0;color:var(--muted);font-size:clamp(1.05rem,1.8vw,1.6rem);line-height:1.5}
+.notice-highlight{display:inline-block;background:var(--gold);color:var(--navy-deep);font-weight:900;font-size:clamp(1.1rem,2.2vw,2rem);padding:.55rem 1.2rem;border-radius:14px;margin-top:2rem}
+.notice-image{max-width:44%;max-height:80vh;border:3px solid var(--gold);border-radius:20px;overflow:hidden;box-shadow:0 25px 70px rgba(0,0,0,.5);flex-shrink:0}
+.notice-image img{display:block;max-width:100%;max-height:calc(80vh - 6px);object-fit:contain}
+.slide-notice.no-image{justify-content:center;text-align:center}
+.slide-notice.no-image .notice-copy{flex:0 1 auto;max-width:min(1150px,86vw)}
+.slide-notice.no-image .notice-copy p{margin:0 auto;max-width:44rem}
+.slide-notice .s1{top:-8vh;right:-12vw;width:36vw;transform:scaleX(-1);opacity:.55}
+/* AFBEELDING (volledig scherm, bijv. een poster of ontwerp uit Canva) */
+.slide-image{align-items:center;justify-content:center}
+.slide-image .full-image{width:100%;height:100%;object-fit:contain;display:block}
+.slide-image.fit-cover .full-image{object-fit:cover}
+.slide-image .image-caption{position:absolute;left:0;right:0;bottom:0;padding:2.5rem 7vw 1.6rem;background:linear-gradient(transparent,rgba(0,0,0,.85));font-weight:800;font-size:clamp(1rem,1.8vw,1.6rem);text-align:center}
+/* SPONSOR: logo op een wit vlak (voor logo's met donkere tekst of een witte achtergrond) */
+.sponsor-card{display:flex;align-items:center;justify-content:center;background:#fff;border-radius:28px;padding:4.5vh 4vw;box-shadow:0 25px 70px rgba(0,0,0,.45);max-width:84vw}
+.sponsor-card .sponsor-logo{filter:none;width:clamp(260px,40vw,640px);height:auto;max-height:36vh}
+/* LOGOWAND (meerdere sponsors op één slide) */
+.slide-logowall{flex-direction:column;align-items:center;justify-content:center;padding:5vh 6vw;gap:3.2vh;text-align:center}
+.logowall-head .title{font-size:clamp(1.9rem,3.8vw,3.4rem)}
+.logowall-head p{color:var(--muted);font-size:clamp(.95rem,1.4vw,1.25rem);line-height:1.45;margin:.8rem auto 0;max-width:56rem}
+.logo-card{display:grid;align-items:center;justify-items:center;gap:3vh 3.5vw;width:min(84vw,1500px);background:#fff;border-radius:28px;padding:4vh 3.5vw;box-shadow:0 25px 70px rgba(0,0,0,.45)}
+.logo-card img{display:block;width:100%;height:var(--logo-h,16vh);object-fit:contain}
+.logo-card .img-placeholder{width:100%;min-width:0;min-height:0;height:20vh;color:var(--navy);border-color:var(--navy-light)}
+/* SPELER: uitgeknipte foto staat op de onderrand */
+@media(min-width:901px){.slide-player .player-photo{align-self:flex-end;margin-bottom:-6vh}}
+/* SOCIAL: website als derde kanaal */
+.website{background:var(--gold);color:var(--navy-deep);font-size:clamp(1.4rem,2.4vw,2.4rem)}
+/* Meerdere regels tekst behouden hun regeleinden */
+.event-copy p,.player-bio,.dm-card p,.cta-content p,.small-note{white-space:pre-line}
+/* Lege toestand / foutmelding */
+.slide-message{align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:1.5rem;padding:8vh 8vw}
+.slide-message .title{font-size:clamp(2rem,4vw,3.6rem)}
+.slide-message p{color:var(--muted);font-size:clamp(1rem,1.5vw,1.3rem);max-width:46rem;line-height:1.5}
+/* Pauze-indicator (spatiebalk) */
+#paused{position:fixed;top:2vh;right:2vw;z-index:60;background:var(--gold);color:var(--navy-deep);font-weight:900;padding:.4rem .9rem;border-radius:10px;font-size:.9rem;letter-spacing:1px;display:none}
+body.is-paused #paused{display:block}
+/* VOORBEELDMODUS (gebruikt door admin.html) */
+.slide-image .full-image.img-placeholder{display:grid;border-radius:0}
+body.preview-slide .slide{transition:none}
+body.preview-slide #progress{display:none}
+.img-placeholder{display:grid;place-items:center;border:3px dashed rgba(253,195,0,.55);border-radius:20px;color:var(--gold);font-weight:800;font-size:clamp(.9rem,1.4vw,1.2rem);text-align:center;padding:1rem;background:rgba(255,255,255,.04);min-width:18vw;min-height:24vh}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="paused">PAUZE</div>
+<!-- De slides worden automatisch opgebouwd uit slides.js. Aanpassen doe je via admin.html. -->
+<div id="stage"></div>
+<script src="slides.js"></script>
+<script>
+/* ================================================================
+INSTELLINGEN
+================================================================ */
+const DEFAULT_SLIDE_DURATION_MS=20000;
+const UITSLAGEN_RSS_URL='https://api.nevobo.nl/export/vereniging/CKM0K9W/resultaten.rss';
+const FEED_REFRESH_MS=5*60*1000;
+const FETCH_TIMEOUT_MS=6000;
+// Hoe vaak het scherm controleert of er via admin.html nieuwe slides zijn gepubliceerd.
+const SLIDES_CHECK_MS=60*1000;
+// Vul dit in met de URL van je eigen proxy (zie cloudflare-worker.js) voor de meest betrouwbare oplossing.
+const NEVOBO_PROXY_URL='';
+
+/* ================================================================
+MODUS
+  normaal            → kantinescherm
+  ?preview=slide     → één slide tonen, aangestuurd door admin.html
+  ?preview=play      → afspelen met (nog niet gepubliceerde) inhoud uit admin.html
+================================================================ */
+const PREVIEW_MODE=new URLSearchParams(location.search).get('preview')||'';
+const IS_PREVIEW=PREVIEW_MODE==='slide'||PREVIEW_MODE==='play';
+// Miniaturen in admin.html laden geen uitslagen (scheelt tientallen verzoeken).
+const NO_FEED=new URLSearchParams(location.search).has('nofeed');
+if(PREVIEW_MODE==='slide')document.body.classList.add('preview-slide');
+
+/* ================================================================
+HULPFUNCTIES
+================================================================ */
+function escapeHtml(value){
+const div=document.createElement('div');
+div.textContent=String(value??'');
+return div.innerHTML;
+}
+const esc=escapeHtml;
+// Tekst met regeleinden: een nieuwe regel in de beheerpagina wordt een <br>.
+function ml(value){return esc(String(value??'').trim()).replace(/\r?\n/g,'<br>');}
+function lines(value){
+if(Array.isArray(value))return value.map(v=>String(v).trim()).filter(Boolean);
+return String(value??'').split(/\r?\n/).map(v=>v.trim()).filter(Boolean);
+}
+function has(value){return String(value??'').trim()!=='';}
+// Afbeeldingen die in de beheerpagina net zijn gekozen maar nog niet zijn gepubliceerd.
+let previewImages={};
+function src(path){return esc(previewImages[path]||path||'');}
+function placeholder(className,text){
+return IS_PREVIEW?`<div class="${className} img-placeholder">${esc(text||'Kies een afbeelding')}</div>`:'';
+}
+function todayString(){
+const d=new Date();
+return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+/* ================================================================
+SJABLONEN — één functie per slidetype.
+De velden komen uit slides.js; admin.html beschrijft dezelfde velden.
+================================================================ */
+const TEMPLATES={
+welkom:s=>`
+<section class="slide slide-welcome">
+${s.strokes!==false?'<img class="stroke s1" src="images/verfstreep.png" alt=""><img class="stroke s2" src="images/verfstreep.png" alt="">':''}
+<div class="welcome-content">
+${has(s.logo)?`<img class="welcome-logo" src="${src(s.logo)}" alt="VC Peelpush">`:''}
+<h1 class="title welcome-title">${ml(s.title)}</h1>
+</div>
+${has(s.image)?`<img class="hero-player" src="${src(s.image)}" alt="">`:''}
+</section>`,
+
+evenement:s=>`
+<section class="slide slide-event">
+<div class="event-copy">
+${has(s.eyebrow)?`<div class="eyebrow">${esc(s.eyebrow)}</div>`:''}
+<h2 class="title">${ml(s.title)}</h2>
+${has(s.text)?`<p>${esc(s.text)}</p>`:''}
+${lines(s.details).length?`<div class="event-details">${lines(s.details).map(d=>`<strong>${esc(d)}</strong>`).join('')}</div>`:''}
+${has(s.note)?`<div class="event-note">${esc(s.note)}</div>`:''}
+</div>
+${has(s.image)?`<div class="event-poster"><img src="${src(s.image)}" alt=""></div>`:placeholder('event-poster','Kies een poster')}
+</section>`,
+
+foto:s=>`
+<section class="slide slide-photos">
+${has(s.title)?`<h2 class="title photos-title">${ml(s.title)}</h2>`:''}
+<div class="photo-grid">
+${has(s.image)
+?`<div class="photo-card"><img src="${src(s.image)}" alt="Actiefoto">${has(s.caption)?`<div class="photo-label">${esc(s.caption)}</div>`:''}</div>`
+:placeholder('photo-card','Kies een foto')}
+</div>
+</section>`,
+
+speler:s=>`
+<section class="slide slide-player">
+<div class="player-copy">
+${has(s.eyebrow)?`<div class="eyebrow">${esc(s.eyebrow)}</div>`:''}
+<h2 class="title">${ml(s.title)}</h2>
+${has(s.subtitle)?`<div class="player-name">${esc(s.subtitle)}</div>`:''}
+${has(s.text)?`<p class="player-bio">${esc(s.text)}</p>`:''}
+</div>
+${has(s.image)?`<img class="player-photo" src="${src(s.image)}" alt="">`:placeholder('player-photo','Kies een foto (bij voorkeur zonder achtergrond)')}
+</section>`,
+
+'uitslagen-dames':s=>`
+<section class="slide slide-results">
+<div class="results-head">
+<h2 class="title">${ml(s.title||'Uitslagen Dames 1–8')}</h2>
+<div class="results-club" data-feed-status aria-live="polite">UITSLAGEN LADEN…</div>
+</div>
+<div class="feed-list" data-feed="dames"><p class="feed-empty">Uitslagen laden…</p></div>
+</section>`,
+
+'uitslagen-heren-jeugd':s=>`
+<section class="slide slide-results combined-team-results">
+<div class="results-head">
+<h2 class="title">${ml(s.title||'Uitslagen Heren & Jeugd')}</h2>
+<div class="results-club" data-feed-status aria-live="polite">UITSLAGEN LADEN…</div>
+</div>
+<div class="team-columns">
+<div class="team-column">
+<h3 class="column-title">${esc(s.leftTitle||'HEREN')}</h3>
+<div class="team-result-list" data-feed="heren"><p class="feed-empty">Uitslagen laden…</p></div>
+</div>
+<div class="team-column">
+<h3 class="column-title">${esc(s.rightTitle||'JEUGD')}</h3>
+<div class="team-result-list" data-feed="jeugd"><p class="feed-empty">Uitslagen laden…</p></div>
+</div>
+</div>
+</section>`,
+
+sponsor:s=>`
+<section class="slide slide-sponsor">
+${has(s.label)?`<div class="sponsor-label">${esc(s.label)}</div>`:''}
+${!has(s.logo)?placeholder('sponsor-logo','Kies een sponsorlogo')
+:s.card?`<div class="sponsor-card"><img class="sponsor-logo" src="${src(s.logo)}" alt=""></div>`
+:`<img class="sponsor-logo" src="${src(s.logo)}" alt="">`}
+${has(s.title)?`<h2 class="title sponsor-title">${ml(s.title)}</h2>`:''}
+${has(s.text)?`<div class="small-note">${esc(s.text)}</div>`:''}
+</section>`,
+
+actie:s=>`
+<section class="slide slide-dikkemik">
+<div class="dm-card">
+${has(s.logo)?`<img class="dm-logo" src="${src(s.logo)}" alt="">`:''}
+${has(s.small)?`<div class="dm-small">${esc(s.small)}</div>`:''}
+<h2 class="title">${ml(s.title)}</h2>
+${has(s.badge)?`<div class="discount">${esc(s.badge)}</div>`:''}
+${has(s.text)?`<p>${esc(s.text)}</p>`:''}
+</div>
+</section>`,
+
+cta:s=>{
+const qr=String(s.qr||'').trim();
+const qrData=!qr?'':/^[^@\s:]+@[^@\s]+$/.test(qr)?'mailto:'+qr:qr;
+return `
+<section class="slide slide-cta">
+<div class="cta-content">
+${has(s.eyebrow)?`<div class="eyebrow">${esc(s.eyebrow)}</div>`:''}
+<h2 class="title">${ml(s.title)}</h2>
+${has(s.text)?`<p>${esc(s.text)}</p>`:''}
+${lines(s.points).length?`<div class="cta-points">${lines(s.points).map(p=>`<span>${esc(p)}</span>`).join('')}</div>`:''}
+<div class="cta-bottom">
+${has(s.button)?`<div class="cta-button">${esc(s.button)}</div>`:''}
+${qrData?`<div class="qr-wrap"><img class="qr-code" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(qrData)}" alt="QR-code"><span>${esc(s.qrLabel||'')}</span></div>`:''}
+</div>
+</div>
+</section>`;},
+
+social:s=>`
+<section class="slide slide-social">
+<h2 class="title social-title">${ml(s.title)}</h2>
+<div class="social-grid">
+${has(s.instagram)?`<div class="social-item"><div class="social-icon instagram">◎</div><span>Instagram</span><div class="social-handle">${esc(s.instagram)}</div></div>`:''}
+${has(s.facebook)?`<div class="social-item"><div class="social-icon facebook">f</div><span>Facebook</span><div class="social-handle">${esc(s.facebook)}</div></div>`:''}
+${has(s.website)?`<div class="social-item"><div class="social-icon website">www</div><span>Website</span><div class="social-handle">${esc(s.website)}</div></div>`:''}
+</div>
+${has(s.text)?`<div class="small-note">${esc(s.text)}</div>`:''}
+</section>`,
+
+mededeling:s=>`
+<section class="slide slide-notice${has(s.image)?'':' no-image'}">
+${has(s.image)?'':'<img class="stroke s1" src="images/verfstreep.png" alt="">'}
+<div class="notice-copy">
+${has(s.eyebrow)?`<div class="eyebrow">${esc(s.eyebrow)}</div>`:''}
+<h2 class="title">${ml(s.title)}</h2>
+${has(s.text)?`<p>${ml(s.text)}</p>`:''}
+${has(s.highlight)?`<div class="notice-highlight">${esc(s.highlight)}</div>`:''}
+</div>
+${has(s.image)?`<div class="notice-image"><img src="${src(s.image)}" alt=""></div>`:''}
+</section>`,
+
+logowand:s=>{
+const logos=lines(s.logos);
+const n=Math.max(logos.length,1);
+const cols=n<=3?n:n===4?2:n<=6?3:n<=8?4:n===9?3:n<=12?4:5;
+const rows=Math.ceil(n/cols);
+const logoH=`min(19vh,calc((54vh - ${(rows-1)*3}vh) / ${rows}))`;
+return `
+<section class="slide slide-logowall">
+<div class="logowall-head">
+${has(s.eyebrow)?`<div class="eyebrow">${esc(s.eyebrow)}</div>`:''}
+${has(s.title)?`<h2 class="title">${ml(s.title)}</h2>`:''}
+${has(s.text)?`<p>${ml(s.text)}</p>`:''}
+</div>
+${logos.length
+?`<div class="logo-card" style="grid-template-columns:repeat(${cols},minmax(0,1fr));--logo-h:${logoH}">${logos.map(l=>`<img src="${src(l)}" alt="">`).join('')}</div>`
+:IS_PREVIEW?`<div class="logo-card" style="grid-template-columns:1fr">${placeholder('','Voeg logo\'s toe')}</div>`:''}
+</section>`;},
+
+afbeelding:s=>`
+<section class="slide slide-image${s.fit==='cover'?' fit-cover':''}">
+${has(s.image)?`<img class="full-image" src="${src(s.image)}" alt="">`:placeholder('full-image','Kies een afbeelding (liefst 1920 × 1080)')}
+${has(s.caption)?`<div class="image-caption">${esc(s.caption)}</div>`:''}
+</section>`
+};
+
+function renderSlide(slide){
+const template=TEMPLATES[slide.type];
+if(!template)return `<section class="slide slide-message"><h2 class="title">Onbekend slidetype</h2><p>${esc(slide.type)}</p></section>`;
+return template(slide).trim();
+}
+
+function messageSlide(title,text){
+return `<section class="slide slide-message"><img class="stroke s1" src="images/verfstreep.png" alt="" style="top:-6vh;left:-10vw;width:34vw"><h2 class="title">${esc(title)}</h2><p>${esc(text)}</p></section>`;
+}
+
+/* ================================================================
+SLIDESHOW
+================================================================ */
+const stage=document.getElementById('stage');
+const progressEl=document.getElementById('progress');
+let deck=null;           // huidige inhoud {settings, slides}
+let deckJson='';         // om wijzigingen te herkennen
+let pendingDeck=null;    // nieuwe inhoud, wordt bij de volgende wissel toegepast
+let slideEls=[];
+let currentSlide=-1;
+let slideTimer=null;
+let paused=false;
+const pageLoadedAt=Date.now();
+
+function isScheduledNow(el){
+const today=todayString();
+const from=el.dataset.from||'';
+const until=el.dataset.until||'';
+return(!from||from<=today)&&(!until||today<=until);
+}
+
+function buildDeck(data,{includeDisabled=false}={}){
+deck=data;
+deckJson=JSON.stringify(data);
+const slides=(data&&Array.isArray(data.slides)?data.slides:[]).filter(s=>includeDisabled||s.enabled!==false);
+if(!slides.length){
+stage.innerHTML=messageSlide('Geen slides','Er staan nog geen (actieve) slides klaar. Voeg ze toe via admin.html.');
+}else{
+stage.innerHTML=slides.map(renderSlide).join('');
+// Planning en speelduur op het element zetten zodat de slideshow ze kan lezen.
+Array.from(stage.children).forEach((el,i)=>{
+const s=slides[i];
+if(s.from)el.dataset.from=s.from;
+if(s.until)el.dataset.until=s.until;
+if(Number(s.duration)>0)el.dataset.duration=String(Number(s.duration)*1000);
+});
+}
+slideEls=Array.from(stage.querySelectorAll(':scope > .slide'));
+currentSlide=-1;
+applyFeedState();
+}
+
+function slideDuration(el){
+const own=Number(el?.dataset.duration);
+if(own>0)return own;
+const global=Number(deck?.settings?.slideDurationSec);
+return global>0?global*1000:DEFAULT_SLIDE_DURATION_MS;
+}
+
+function runProgressBar(duration){
+progressEl.style.transition='none';
+progressEl.style.width='0%';
+void progressEl.offsetWidth;
+if(paused)return;
+progressEl.style.transition=`width ${duration}ms linear`;
+progressEl.style.width='100%';
+}
+
+function showSlide(i){
+slideEls.forEach(s=>s.classList.remove('active'));
+const el=slideEls[i];
+if(!el)return;
+el.classList.add('active');
+currentSlide=i;
+const duration=slideDuration(el);
+runProgressBar(duration);
+clearTimeout(slideTimer);
+if(!paused)slideTimer=setTimeout(()=>advance(1),duration);
+}
+
+function advance(step){
+// Nieuwe inhoud gepubliceerd? Dan nu (tussen twee slides) toepassen.
+if(pendingDeck){
+buildDeck(pendingDeck);
+pendingDeck=null;
+step=1;
+}
+maybeDailyReload();
+if(!slideEls.length)return;
+const n=slideEls.length;
+for(let tries=1;tries<=n;tries++){
+const i=((currentSlide+step*tries)%n+n)%n;
+if(isScheduledNow(slideEls[i])){showSlide(i);return;}
+}
+// Niets ingepland voor vandaag: toon dan toch gewoon de volgende slide.
+showSlide(((currentSlide+step)%n+n)%n);
+}
+
+function togglePause(){
+paused=!paused;
+document.body.classList.toggle('is-paused',paused);
+if(paused){
+clearTimeout(slideTimer);
+const w=getComputedStyle(progressEl).width;
+progressEl.style.transition='none';
+progressEl.style.width=w;
+}else{
+showSlide(Math.max(currentSlide,0));
+}
+}
+
+document.addEventListener('keydown',e=>{
+if(PREVIEW_MODE==='slide')return;
+if(e.key==='ArrowRight'||e.key==='PageDown'){advance(1);}
+else if(e.key==='ArrowLeft'||e.key==='PageUp'){advance(-1);}
+else if(e.key===' '){e.preventDefault();togglePause();}
+});
+
+/* Nieuwe slides ophalen zonder het scherm te herladen. */
+function loadSlidesScript(){
+return new Promise(resolve=>{
+const script=document.createElement('script');
+script.src=location.protocol==='file:'?'slides.js':'slides.js?_='+Date.now();
+script.onload=()=>{script.remove();resolve(true);};
+script.onerror=()=>{script.remove();resolve(false);};
+document.head.appendChild(script);
+});
+}
+async function checkForNewSlides(){
+const ok=await loadSlidesScript();
+if(!ok||!window.PEELPUSH_SLIDES)return;
+const json=JSON.stringify(window.PEELPUSH_SLIDES);
+if(json!==deckJson&&json!==JSON.stringify(pendingDeck)){
+const next=JSON.parse(json);
+// Gebruikt de nieuwe inhoud een sjabloon dat deze (oude) pagina nog niet kent? Dan de hele pagina verversen.
+if((next.slides||[]).some(sl=>sl.enabled!==false&&!TEMPLATES[sl.type])){
+try{const r=await fetch('index.html?_='+Date.now(),{cache:'no-store'});if(r.ok){location.reload();return;}}catch(e){}
+}
+pendingDeck=next;
+console.info('Nieuwe slides gevonden; worden bij de volgende wissel getoond.');
+}
+}
+
+/* Eén keer per nacht de hele pagina verversen, zodat ook wijzigingen in
+index.html zelf (nieuwe sjablonen) op het scherm komen. Alleen als de
+website bereikbaar is, zodat het scherm nooit leeg raakt. */
+let reloadCheckBusy=false;
+async function maybeDailyReload(){
+if(IS_PREVIEW||reloadCheckBusy)return;
+const now=new Date();
+if(Date.now()-pageLoadedAt<20*60*60*1000||now.getHours()!==5)return;
+reloadCheckBusy=true;
+try{
+const r=await fetch('index.html?_='+Date.now(),{cache:'no-store'});
+if(r.ok)location.reload();
+}catch(e){}
+reloadCheckBusy=false;
+}
+
+function startLive(){
+if(window.PEELPUSH_SLIDES){
+buildDeck(window.PEELPUSH_SLIDES);
+}else{
+stage.innerHTML=messageSlide('slides.js niet gevonden','Zet slides.js in dezelfde map als index.html, of publiceer de slides opnieuw via admin.html.');
+slideEls=Array.from(stage.querySelectorAll('.slide'));
+}
+advance(1);
+setInterval(checkForNewSlides,SLIDES_CHECK_MS);
+}
+
+/* ================================================================
+VOORBEELD VOOR admin.html
+================================================================ */
+function notifyAdminReady(){
+const target=window.parent!==window?window.parent:window.opener;
+if(target)target.postMessage({type:'peelpush-ready',mode:PREVIEW_MODE},'*');
+}
+function startPreview(){
+let started=false;
+window.addEventListener('message',event=>{
+const msg=event.data;
+if(!msg||typeof msg!=='object')return;
+if(msg.images)previewImages=msg.images;
+if(msg.type==='peelpush-render'&&PREVIEW_MODE==='slide'){
+// Eén slide tonen, ook als hij uit staat of niet is ingepland.
+deck={settings:msg.settings||{},slides:msg.slide?[msg.slide]:[]};
+stage.innerHTML=msg.slide?renderSlide(msg.slide):messageSlide('Geen slide geselecteerd','Kies links een slide of maak een nieuwe.');
+slideEls=Array.from(stage.querySelectorAll(':scope > .slide'));
+slideEls.forEach(el=>el.classList.add('active'));
+applyFeedState();
+}
+if(msg.type==='peelpush-play'&&PREVIEW_MODE==='play'&&msg.data){
+started=true;
+buildDeck(msg.data);
+currentSlide=Math.max(-1,(Number(msg.start)||0)-1);
+advance(1);
+}
+});
+notifyAdminReady();
+// Geen beheerpagina gevonden? Dan gewoon de gepubliceerde slides afspelen.
+if(PREVIEW_MODE==='play')setTimeout(()=>{if(!started){buildDeck(window.PEELPUSH_SLIDES||{slides:[]});advance(1);}},2500);
+}
+
+/* ================================================================
+NEVOBO RSS — uitslagen
+De uitslagslides bevatten lege vakken met data-feed="dames|heren|jeugd";
+die worden hier gevuld. Er mogen dus meerdere uitslagslides zijn.
+================================================================ */
+const FEED_SOURCES=[
+...(NEVOBO_PROXY_URL.trim()?[{name:'eigen proxy',url:()=>NEVOBO_PROXY_URL.trim()}]:[]),
+{name:'cors.dev',url:url=>'https://proxy.cors.dev/'+url},
+{name:'AllOrigins',url:url=>'https://api.allorigins.win/raw?url='+encodeURIComponent(url)},
+{name:'CodeTabs',url:url=>'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(url)},
+{name:'Nevobo rechtstreeks',url:url=>url}
+];
+let hasLoadedResults=false;
+let lastFeedItems=null;
+let feedStatusText='UITSLAGEN LADEN…';
+let feedStatusTitle='';
+let feedFailed=false;
+
+function parseXml(xmlText){
+const doc=new DOMParser().parseFromString(xmlText,'application/xml');
+const root=doc.documentElement?.localName?.toLowerCase();
+if(doc.querySelector('parsererror')||!['rss','feed'].includes(root)){
+throw new Error('Antwoord bevat geen geldige RSS/Atom-feed');
+}
+return doc;
+}
+
+async function fetchFeed(url){
+const errors=[];
+// Voeg een unieke parameter toe zodat ook RSS-proxy's geen oude feed uit hun cache teruggeven.
+const freshUrl=url+(url.includes('?')?'&':'?')+'_refresh='+Date.now();
+for(const source of FEED_SOURCES){
+const controller=new AbortController();
+const timeout=setTimeout(()=>controller.abort(),FETCH_TIMEOUT_MS);
+try{
+const response=await fetch(source.url(freshUrl),{
+cache:'no-store',
+credentials:'omit',
+headers:{'Cache-Control':'no-cache, no-store','Pragma':'no-cache'},
+signal:controller.signal
+});
+if(!response.ok)throw new Error(`HTTP ${response.status}`);
+const xmlText=await response.text();
+if(!xmlText.trim())throw new Error('Leeg antwoord');
+return{doc:parseXml(xmlText),source:source.name};
+}catch(error){
+const reason=error.name==='AbortError'?'time-out':error.message||'netwerkfout';
+errors.push(`${source.name}: ${reason}`);
+}finally{
+clearTimeout(timeout);
+}
+}
+throw new Error('Geen geldige Nevobo-feed ontvangen. '+errors.join(' | '));
+}
+
+function childText(element,names){
+for(const name of names){
+const child=Array.from(element.children).find(node=>node.localName?.toLowerCase()===name);
+if(child?.textContent?.trim())return child.textContent.trim();
+}
+return'';
+}
+
+function plainText(value){
+const parsed=new DOMParser().parseFromString(value,'text/html');
+return(parsed.body.textContent||value).replace(/\s+/g,' ').trim();
+}
+
+function parseFeed(doc){
+return Array.from(doc.getElementsByTagName('*'))
+.filter(node=>['item','entry'].includes(node.localName?.toLowerCase()))
+.map(item=>({
+title:childText(item,['title']),
+description:plainText(childText(item,['description','summary','content'])),
+pubDate:childText(item,['pubdate','published','updated'])
+}));
+}
+
+function formatDate(value){
+const timestamp=Date.parse(value);
+if(!Number.isFinite(timestamp))return'Datum n.b.';
+return new Date(timestamp).toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'});
+}
+
+function parseMatch(title,description){
+ // Gebruik bij voorkeur de titel: titel en description bevatten vaak dezelfde
+ // wedstrijdtekst, waardoor samenvoegen onnodige dubbele tekst oplevert.
+ const text=String(title||description||'').replace(/\s+/g,' ').trim();
+ const match=text.match(/^(.+?)\s*,?\s*Uitslag:\s*(\d+)\s*[-–]\s*(\d+)/i);
+ if(!match)return null;
+
+ const teams=match[1].trim().split(/\s+-\s+/);
+ let home=teams[0]||'';
+ let away=teams.slice(1).join(' - ');
+
+ // Nevobo zet bij teams met een naamsponsor de sponsor vóór de clubnaam:
+ // "Slakas - Peelpush DS 3 - Tegenstander". De eerste twee delen vormen
+ // dus samen de thuisploeg; Slakas is niet de tegenstander.
+ if(teams.length===3 && /\bPeelpush\s+(?:DS|Dames)?\s*[1-8]\b/i.test(teams[1])){
+  home=`${teams[0]} - ${teams[1]}`;
+  away=teams[2];
+ }
+
+ return{
+  home,
+  away,
+  homeScore:Number(match[2]),
+  awayScore:Number(match[3])
+ };
+}
+
+function teamNumber(name){
+const match=name.match(/Peelpush\s+(?:DS|Dames)?\s*([1-8])\b/i)
+||name.match(/(?:^|\s)(?:DS|Dames)\s*([1-8])\b/i);
+return match?Number(match[1]):null;
+}
+
+function isPeelpushTeam(name,number){
+return/peelpush/i.test(name)&&teamNumber(name)===number;
+}
+
+function isNewerResult(candidate, existing){
+if(!existing)return true;
+const candidateTime=Date.parse(candidate.date||'');
+const existingTime=Date.parse(existing.date||'');
+if(Number.isFinite(candidateTime)&&Number.isFinite(existingTime))return candidateTime>existingTime;
+if(Number.isFinite(candidateTime)&&!Number.isFinite(existingTime))return true;
+// Bij ontbrekende datums behouden we de eerste feedvermelding; feeds staan doorgaans nieuwste eerst.
+return false;
+}
+
+function outcomeFor(scoreFor,scoreAgainst){
+return scoreFor>scoreAgainst?'Winst':scoreFor<scoreAgainst?'Verlies':'Gelijk';
+}
+
+function getLatestDamesResults(items){
+const results={};
+items.forEach((item,index)=>{
+const match=parseMatch(item.title,item.description);
+if(!match)return;
+for(let number=1;number<=8;number++){
+const homeIsTeam=isPeelpushTeam(match.home,number);
+const awayIsTeam=isPeelpushTeam(match.away,number);
+if(!homeIsTeam&&!awayIsTeam)continue;
+const peelpushName=homeIsTeam?match.home:match.away;
+const sponsorMatch=peelpushName.match(/^(.+?)\s+-\s+(?=Peelpush\b)/i);
+const teamLabel=sponsorMatch
+ ? `${sponsorMatch[1].trim()} Peelpush Dames ${number}`
+ : `Peelpush Dames ${number}`;
+const scoreFor=homeIsTeam?match.homeScore:match.awayScore;
+const scoreAgainst=homeIsTeam?match.awayScore:match.homeScore;
+const candidate={
+number,
+index,
+date:item.pubDate||'',
+team:teamLabel,
+opponent:homeIsTeam?match.away:match.home,
+homeAway:homeIsTeam?'THUIS':'UIT',
+score:`${scoreFor}–${scoreAgainst}`,
+outcome:outcomeFor(scoreFor,scoreAgainst)
+};
+if(isNewerResult(candidate,results[number]))results[number]=candidate;
+}
+});
+return results;
+}
+
+function renderResultRow(item, fallbackTeam){
+if(!item){
+return `<div class="feed-row">
+<div class="feed-date">—</div>
+<div class="feed-match"><div class="feed-team">${escapeHtml(fallbackTeam)}</div><div class="feed-opponent">Geen uitslag gevonden</div></div>
+<div class="feed-score">—</div>
+</div>`;
+}
+const outcome=item.outcome||'';
+const outcomeClass=outcome.toLowerCase()==='winst'?'win':outcome.toLowerCase()==='verlies'?'loss':'draw';
+return `<div class="feed-row">
+<div class="feed-date">${escapeHtml(formatDate(item.date))}<div class="feed-opponent">${escapeHtml(item.homeAway||'')}</div></div>
+<div class="feed-match"><div class="feed-team">${escapeHtml(item.team)}</div><div class="feed-opponent">vs ${escapeHtml(item.opponent)}</div></div>
+<div><div class="feed-score">${escapeHtml(item.score)}</div><div class="feed-outcome ${outcomeClass}">${escapeHtml(outcome)}</div></div>
+</div>`;
+}
+
+/* Teams staan bewust in één eenvoudige lijst: pas labels of herkenningspatronen hier aan. */
+const TARGET_TEAMS=[
+{key:'heren1',label:'Heren 1',side:'heren'},
+{key:'heren2',label:'Heren 2',side:'heren'},
+{key:'heren3',label:'Heren 3',side:'heren'},
+{key:'meidenA1',label:'Meiden A1',side:'jeugd'},
+{key:'meidenB1',label:'Meiden B1',side:'jeugd'},
+{key:'meidenC1',label:'Meiden C1',side:'jeugd'},
+{key:'meidenC2',label:'Meiden C2',side:'jeugd'}
+];
+
+function identifyTeam(name){
+const value=String(name||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim();
+if(!/peelpush/i.test(value))return null;
+let m=value.match(/\b(?:heren|hs|h)\s*[-.]?\s*0*([1-3])\b/i);
+if(m)return `heren${Number(m[1])}`;
+// Nevobo gebruikt zowel uitgeschreven meiden-/meisjesnamen als codes zoals MA1 en MC 2.
+m=value.match(/\b(?:meiden|meisjes)\s*[- ]?([abc])\s*[- ]?0*([12])\b/i)
+||value.match(/\bM([ABC])\s*[-.]?\s*0*([12])\b/i);
+if(m)return `meiden${m[1].toUpperCase()}${Number(m[2])}`;
+return null;
+}
+
+function getLatestTargetResults(items){
+const latest={};
+items.forEach((item,index)=>{
+const match=parseMatch(item.title,item.description);
+if(!match)return;
+const homeKey=identifyTeam(match.home);
+const awayKey=identifyTeam(match.away);
+for(const team of TARGET_TEAMS){
+const isHome=homeKey===team.key;
+const isAway=awayKey===team.key;
+if(!isHome&&!isAway)continue;
+const scoreFor=isHome?match.homeScore:match.awayScore;
+const scoreAgainst=isHome?match.awayScore:match.homeScore;
+const candidate={
+index,date:item.pubDate||'',team:team.label,
+opponent:isHome?match.away:match.home,
+homeAway:isHome?'THUIS':'UIT',
+score:`${scoreFor}–${scoreAgainst}`,
+outcome:outcomeFor(scoreFor,scoreAgainst)
+};
+const old=latest[team.key];
+if(isNewerResult(candidate,old))latest[team.key]=candidate;
+}
+});
+return latest;
+}
+
+/* Vul alle uitslagvakken die nu in de slideshow staan. */
+function applyFeedState(){
+stage.querySelectorAll('[data-feed-status]').forEach(el=>{
+el.textContent=feedStatusText;
+el.title=feedStatusTitle;
+});
+const fill=(selector,html)=>stage.querySelectorAll(selector).forEach(el=>{el.innerHTML=html;});
+if(lastFeedItems){
+const dames=getLatestDamesResults(lastFeedItems);
+fill('[data-feed="dames"]',Array.from({length:8},(_,i)=>renderResultRow(dames[i+1],`Peelpush Dames ${i+1}`)).join(''));
+const latest=getLatestTargetResults(lastFeedItems);
+['heren','jeugd'].forEach(side=>{
+fill(`[data-feed="${side}"]`,TARGET_TEAMS.filter(t=>t.side===side).map(t=>renderResultRow(latest[t.key],t.label)).join(''));
+});
+}else if(feedFailed){
+fill('[data-feed="dames"]','<p class="feed-empty">Uitslagen konden niet worden geladen. Controleer de internetverbinding of stel een eigen proxy in.</p>');
+fill('[data-feed="heren"],[data-feed="jeugd"]','<p class="feed-empty">Uitslagen konden niet worden geladen.</p>');
+}
+}
+
+let isLoadingResults=false;
+async function loadResults(){
+if(isLoadingResults)return;
+isLoadingResults=true;
+try{
+const feed=await fetchFeed(UITSLAGEN_RSS_URL);
+lastFeedItems=parseFeed(feed.doc);
+hasLoadedResults=true;
+feedFailed=false;
+feedStatusText=`BIJGEWERKT ${new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}`;
+feedStatusTitle=`Bron: ${feed.source}`;
+}catch(error){
+console.error('Nevobo-uitslagen laden mislukt:',error);
+feedFailed=true;
+feedStatusText=hasLoadedResults?'VERBINDINGSPROBLEEM':'OFFLINE';
+}
+finally{
+isLoadingResults=false;
+applyFeedState();
+}
+}
+
+/* ================================================================
+STARTEN
+================================================================ */
+if(IS_PREVIEW)startPreview();else startLive();
+
+if(!NO_FEED){
+// Uitslagen direct laden bij het starten; daarna iedere vijf minuten automatisch verversen.
+loadResults();
+setInterval(loadResults,FEED_REFRESH_MS);
+window.addEventListener('online',loadResults);
+}
+
+// Een achtergrondtabblad kan timers pauzeren. Bij terugkeer direct opnieuw ophalen.
+document.addEventListener('visibilitychange',()=>{
+if(document.hidden)return;
+if(!NO_FEED)loadResults();
+if(!IS_PREVIEW)checkForNewSlides();
+});
+</script>
+</body>
+</html>

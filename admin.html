@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Beheer — VC Peelpush Kantinescherm</title>
+<link rel="icon" href="images/peelpush-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<!--
+====================================================================
+VC PEELPUSH KANTINESCHERM — BEHEERPAGINA
+====================================================================
+Hiermee beheer je de slides van index.html zonder code:
+  • links de slides (slepen = volgorde wijzigen)
+  • midden het voorbeeld, precies zoals op de tv
+  • rechts de tekst, afbeeldingen, speelduur en planning
+  • "Publiceren" zet alles in één keer op GitHub (slides.js + nieuwe
+    afbeeldingen). Het kantinescherm haalt het daarna zelf op.
+
+Wijzigingen worden tussentijds in deze browser bewaard (concept),
+dus per ongeluk sluiten is geen probleem.
+====================================================================
+-->
+<style>
+:root{
+--navy:#002847;--navy-deep:#001a30;--navy-light:#0c3a63;--gold:#fdc300;--gold-deep:#d9a800;
+--bg:#eef1f5;--panel:#fff;--line:#dde3ea;--line-strong:#c8d1db;--text:#13263a;--muted:#5d6e80;
+--green:#1f9d5c;--amber:#c98a00;--red:#cf3a3a;--blue:#2c6fd1;
+--radius:12px;--font:'Montserrat',system-ui,-apple-system,Segoe UI,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--font);color:var(--text);background:var(--bg);font-size:14px;display:flex;flex-direction:column;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+
+/* ---------- Topbalk ---------- */
+.topbar{display:flex;align-items:center;gap:.6rem;padding:.6rem 1rem;background:var(--navy);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18);z-index:5;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:.65rem;margin-right:.8rem}
+.brand img{width:38px;height:38px;object-fit:contain}
+.brand strong{display:block;font-weight:900;letter-spacing:.2px;font-size:1rem;line-height:1.1}
+.brand span{display:block;color:var(--gold);font-weight:800;font-size:.72rem;letter-spacing:1.6px;text-transform:uppercase}
+.tb-spacer{flex:1}
+.btn{display:inline-flex;align-items:center;gap:.45rem;border:1px solid transparent;border-radius:10px;padding:.55rem .95rem;font-weight:800;font-size:.86rem;line-height:1;white-space:nowrap;transition:background .15s,border-color .15s,transform .05s}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-primary{background:var(--gold);color:var(--navy-deep)}
+.btn-primary:hover{background:#ffd23a}
+.btn-ghost{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.18)}
+.btn-ghost:hover{background:rgba(255,255,255,.16)}
+.btn-outline-gold{background:transparent;color:var(--gold);border-color:var(--gold)}
+.btn-outline-gold:hover{background:rgba(253,195,0,.12)}
+.btn-light{background:#fff;color:var(--text);border-color:var(--line-strong)}
+.btn-light:hover{background:#f5f7fa}
+.btn-danger{background:#fff;color:var(--red);border-color:#f0c5c5}
+.btn-danger:hover{background:#fff3f3}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-navy:hover{background:var(--navy-light)}
+.btn-sm{padding:.42rem .7rem;font-size:.78rem;border-radius:8px}
+.icon-btn{width:36px;height:36px;display:inline-grid;place-items:center;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-size:1.05rem;font-weight:800}
+.icon-btn:hover:not(:disabled){background:rgba(255,255,255,.18)}
+.icon-btn:disabled{opacity:.35;cursor:not-allowed}
+.icon-btn.light{border-color:var(--line-strong);background:#fff;color:var(--text)}
+.icon-btn.light:hover:not(:disabled){background:#f3f5f8}
+.status{display:inline-flex;align-items:center;gap:.45rem;font-size:.78rem;font-weight:700;padding:.4rem .75rem;border-radius:999px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.85);white-space:nowrap}
+.status .dot{width:8px;height:8px;border-radius:50%;background:#7fd6a5}
+.status.dirty .dot{background:var(--gold)}
+.status.busy .dot{background:#8ab6ff;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.badge-count{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--navy-deep);color:var(--gold);font-size:.7rem}
+
+/* ---------- Indeling ---------- */
+.layout{flex:1;min-height:0;display:grid;grid-template-columns:268px minmax(0,1fr) 372px}
+.sidebar{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:.85rem 1rem .6rem;font-weight:900;font-size:.78rem;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+.slide-list{list-style:none;margin:0;padding:.2rem .7rem 1rem;overflow:auto;flex:1;min-height:0;counter-reset:slide}
+.slide-item{position:relative;display:grid;grid-template-columns:20px 1fr;gap:.4rem;padding:.45rem .4rem .55rem;border-radius:12px;cursor:pointer;user-select:none;outline:none}
+.slide-item:hover{background:#f4f6f9}
+.slide-item.is-selected{background:#fff8dc}
+.slide-item:focus-visible{box-shadow:0 0 0 2px var(--blue)}
+.si-num{font-weight:800;font-size:.75rem;color:var(--muted);padding-top:.25rem;text-align:right}
+.si-body{min-width:0}
+.si-thumb{position:relative;width:100%;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:var(--navy);border:2px solid transparent;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.slide-item.is-selected .si-thumb{border-color:var(--gold);box-shadow:0 0 0 2px rgba(253,195,0,.35)}
+.si-thumb iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0;pointer-events:none}
+.slide-item.is-off .si-thumb iframe,.slide-item.is-expired .si-thumb iframe{opacity:.35;filter:grayscale(.8)}
+.si-flag{position:absolute;top:5px;right:5px;font-size:.62rem;font-weight:900;letter-spacing:.8px;padding:.18rem .4rem;border-radius:5px;background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.si-flag.off{background:#5d6e80;color:#fff}
+.si-flag.expired{background:var(--red);color:#fff}
+.si-flag.later{background:var(--blue);color:#fff}
+.si-title{font-weight:800;font-size:.8rem;margin-top:.35rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.si-sub{font-size:.7rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.1rem}
+.slide-item.drop-before::before,.slide-item.drop-after::after{content:"";position:absolute;left:24px;right:4px;height:4px;border-radius:2px;background:var(--gold)}
+.slide-item.drop-before::before{top:-3px}
+.slide-item.drop-after::after{bottom:-3px}
+.slide-item.dragging{opacity:.4}
+.add-inline{margin:0 .9rem .9rem;padding:.7rem;border:2px dashed var(--line-strong);border-radius:12px;background:transparent;font-weight:800;color:var(--muted)}
+.add-inline:hover{border-color:var(--gold-deep);color:var(--text);background:#fffbea}
+
+/* ---------- Canvas ---------- */
+.canvas{display:flex;flex-direction:column;min-width:0;min-height:0;padding:1.2rem 1.4rem .8rem}
+.preview-area{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.preview-box{position:relative;overflow:hidden;border-radius:10px;background:var(--navy);box-shadow:0 18px 50px rgba(0,22,45,.28),0 0 0 1px rgba(0,0,0,.08)}
+.preview-box iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0}
+.canvas-bar{display:flex;align-items:center;justify-content:center;gap:.7rem;padding-top:.8rem;font-weight:700;color:var(--muted);font-size:.82rem;flex-wrap:wrap}
+.canvas-bar .sep{flex:0 0 1px;height:20px;background:var(--line-strong);margin:0 .4rem}
+
+/* ---------- Inspector ---------- */
+.inspector{background:var(--panel);border-left:1px solid var(--line);overflow:auto;min-height:0}
+.insp-head{position:sticky;top:0;z-index:2;background:var(--panel);padding:1rem 1.1rem .8rem;border-bottom:1px solid var(--line)}
+.insp-type{display:flex;align-items:center;gap:.6rem}
+.insp-type .sk{width:64px;flex:0 0 64px;border-radius:6px}
+.insp-type strong{display:block;font-weight:900;font-size:1rem}
+.insp-type span{display:block;color:var(--muted);font-size:.74rem;font-weight:600;margin-top:.1rem}
+.insp-actions{display:flex;gap:.35rem;margin-top:.8rem;flex-wrap:wrap}
+.section{padding:1rem 1.1rem 1.1rem;border-bottom:1px solid var(--line)}
+.section h3{margin:0 0 .8rem;font-size:.72rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:900}
+.field{margin-bottom:.95rem}
+.field:last-child{margin-bottom:0}
+.field label.lbl{display:block;font-weight:800;font-size:.8rem;margin-bottom:.35rem}
+.field .hint{font-size:.72rem;color:var(--muted);margin-top:.3rem;line-height:1.4}
+.input,.textarea,.select{width:100%;border:1px solid var(--line-strong);border-radius:9px;padding:.58rem .7rem;background:#fff;font-size:.88rem;font-weight:500;transition:border-color .15s,box-shadow .15s}
+.textarea{resize:vertical;line-height:1.45;min-height:2.6rem}
+.input:focus,.textarea:focus,.select:focus{outline:none;border-color:var(--gold-deep);box-shadow:0 0 0 3px rgba(253,195,0,.28)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.65rem .8rem;border:1px solid var(--line);border-radius:10px;background:#fafbfc;cursor:pointer}
+.toggle .t-label{font-weight:800;font-size:.84rem}
+.toggle .t-sub{font-size:.72rem;color:var(--muted);margin-top:.15rem}
+.switch{position:relative;width:44px;height:26px;flex:0 0 44px}
+.switch input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.switch span{position:absolute;inset:0;border-radius:999px;background:#c4ccd6;transition:background .2s}
+.switch span::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.switch input:checked+span{background:var(--green)}
+.switch input:checked+span::after{transform:translateX(18px)}
+.switch input:focus-visible+span{box-shadow:0 0 0 3px rgba(44,111,209,.35)}
+.check{display:flex;align-items:center;gap:.55rem;font-weight:700;font-size:.84rem;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--navy)}
+.info-box{background:#f2f6fb;border:1px solid #d6e2f0;border-radius:10px;padding:.75rem .85rem;font-size:.8rem;line-height:1.5;color:#2b4561}
+.img-field{display:grid;grid-template-columns:96px 1fr;gap:.75rem;align-items:center;padding:.55rem;border:1px dashed var(--line-strong);border-radius:12px;background:#fafbfc;transition:background .15s,border-color .15s}
+.img-field.drag-over{border-color:var(--gold-deep);background:#fff8dc}
+.img-thumb{width:96px;height:72px;border-radius:8px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(45deg,#e8ecf1 25%,transparent 25%,transparent 75%,#e8ecf1 75%),linear-gradient(45deg,#e8ecf1 25%,#f6f8fa 25%,#f6f8fa 75%,#e8ecf1 75%);background-size:14px 14px;background-position:0 0,7px 7px;border:1px solid var(--line)}
+.img-thumb img{width:100%;height:100%;object-fit:contain;display:block}
+.img-thumb .none{font-size:.68rem;color:var(--muted);font-weight:700;text-align:center;padding:.3rem}
+.img-name{font-weight:700;font-size:.78rem;word-break:break-all;line-height:1.3}
+.img-name .new{display:inline-block;margin-left:.3rem;font-size:.62rem;font-weight:900;letter-spacing:.6px;background:var(--gold);color:var(--navy-deep);padding:.08rem .35rem;border-radius:4px;vertical-align:1px}
+.img-actions{display:flex;gap:.35rem;margin-top:.45rem;flex-wrap:wrap}
+.img-drop-hint{font-size:.68rem;color:var(--muted);margin-top:.35rem}
+.imgs-field{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;padding:.5rem;border:1px dashed var(--line-strong);border-radius:12px;background:#fafbfc;transition:background .15s,border-color .15s}
+.imgs-field.drag-over{border-color:var(--gold-deep);background:#fff8dc}
+.imgs-item .img-thumb{position:relative;width:100%;height:58px;background:#fff}
+.imgs-item .new-dot{position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px #fff}
+.imgs-tools{display:flex;justify-content:center;gap:3px;margin-top:3px}
+.imgs-tools button{width:26px;height:22px;border:1px solid var(--line-strong);background:#fff;border-radius:6px;font-weight:900;line-height:1;padding:0;font-size:.85rem}
+.imgs-tools button:hover:not(:disabled){background:#f1f4f7}
+.imgs-tools button:disabled{opacity:.3;cursor:default}
+.imgs-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;min-height:84px;border:2px dashed var(--line-strong);border-radius:8px;background:#fff;font-weight:900;font-size:1.1rem;color:var(--muted)}
+.imgs-add span{font-size:.66rem;font-weight:800}
+.imgs-add:hover{border-color:var(--gold-deep);color:var(--text);background:#fffbea}
+.empty-state{padding:2.5rem 1.6rem;text-align:center;color:var(--muted)}
+.empty-state strong{display:block;color:var(--text);font-size:1rem;margin-bottom:.4rem}
+
+/* ---------- Schetsjes van sjablonen ---------- */
+.sk{position:relative;aspect-ratio:16/9;background:radial-gradient(120% 130% at 15% 10%,#0c3a63 0%,#002847 45%,#001a30 100%);border-radius:8px;overflow:hidden}
+.sk i{position:absolute;display:block;border-radius:2px}
+.sk .g{background:var(--gold)}
+.sk .w{background:rgba(255,255,255,.55)}
+.sk .i{background:linear-gradient(160deg,#9fb4c9,#5f7f9e);border:1px solid var(--gold);border-radius:3px}
+.sk .c{background:#e9edf2;border-radius:50%}
+.sk .o{border:1px solid rgba(253,195,0,.7);border-radius:4px;background:rgba(255,255,255,.06)}
+.sk .q{background:#fff;border-radius:2px}
+.sk .r{background:rgba(255,255,255,.14);border-left:2px solid var(--gold);border-radius:2px}
+
+/* ---------- Modals ---------- */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,20,40,.55);display:flex;align-items:center;justify-content:center;padding:2rem;z-index:100;animation:fade .15s ease}
+@keyframes fade{from{opacity:0}}
+.modal{background:#fff;border-radius:18px;box-shadow:0 30px 90px rgba(0,0,0,.35);width:min(560px,100%);max-height:calc(100vh - 4rem);display:flex;flex-direction:column;animation:pop .18s ease}
+.modal.wide{width:min(980px,100%)}
+@keyframes pop{from{transform:translateY(8px) scale(.98);opacity:0}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.1rem 1.3rem;border-bottom:1px solid var(--line)}
+.modal-head h2{margin:0;font-size:1.1rem;font-weight:900}
+.modal-close{border:0;background:transparent;font-size:1.5rem;line-height:1;color:var(--muted);width:34px;height:34px;border-radius:8px}
+.modal-close:hover{background:#f1f4f7}
+.modal-body{padding:1.2rem 1.3rem;overflow:auto;line-height:1.5}
+.modal-body p{margin:.2rem 0 .8rem}
+.modal-foot{display:flex;justify-content:flex-end;gap:.5rem;padding:1rem 1.3rem;border-top:1px solid var(--line);flex-wrap:wrap}
+.type-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.9rem}
+.type-card{text-align:left;border:1px solid var(--line);border-radius:14px;padding:.6rem;background:#fff;transition:border-color .15s,box-shadow .15s,transform .1s}
+.type-card:hover,.type-card:focus-visible{border-color:var(--gold-deep);box-shadow:0 8px 24px rgba(0,40,71,.14);transform:translateY(-1px);outline:none}
+.type-card strong{display:block;margin:.6rem .2rem .15rem;font-weight:900;font-size:.9rem}
+.type-card span{display:block;margin:0 .2rem .2rem;color:var(--muted);font-size:.74rem;line-height:1.35}
+.lib-tools{display:flex;gap:.6rem;align-items:center;margin-bottom:1rem;flex-wrap:wrap}
+.lib-tools .input{flex:1;min-width:180px}
+.lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.8rem}
+.lib-item{border:2px solid var(--line);border-radius:12px;background:#fff;padding:.4rem;text-align:left;transition:border-color .15s}
+.lib-item:hover,.lib-item:focus-visible{border-color:var(--gold-deep);outline:none}
+.lib-item.is-current{border-color:var(--navy)}
+.lib-item .img-thumb{width:100%;height:100px}
+.lib-item .img-name{margin-top:.35rem;font-size:.72rem}
+.lib-drop{border:2px dashed var(--line-strong);border-radius:14px;padding:1.2rem;text-align:center;color:var(--muted);font-weight:700;margin-bottom:1rem;transition:background .15s,border-color .15s}
+.lib-drop.drag-over{border-color:var(--gold-deep);background:#fff8dc;color:var(--text)}
+.steps{margin:.4rem 0 0;padding-left:1.2rem}
+.steps li{margin-bottom:.45rem}
+.kbd{display:inline-block;padding:.05rem .4rem;border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:5px;font-size:.75rem;font-weight:700;background:#f8f9fb}
+.progress-list{list-style:none;margin:0;padding:0}
+.progress-list li{display:flex;gap:.6rem;align-items:flex-start;padding:.35rem 0}
+.progress-list .pi{width:20px;flex:0 0 20px;text-align:center}
+.notice{border-radius:10px;padding:.75rem .9rem;font-size:.84rem;line-height:1.45;margin:.6rem 0}
+.notice.ok{background:#e9f8f0;color:#135f38;border:1px solid #bfe8d2}
+.notice.err{background:#fdeeee;color:#8c1f1f;border:1px solid #f3c7c7}
+.notice.warn{background:#fff6dc;color:#6d4c00;border:1px solid #f4dd94}
+.notice.info{background:#eef4fc;color:#22476f;border:1px solid #d1e0f3}
+details.help{border:1px solid var(--line);border-radius:10px;padding:.6rem .85rem;margin-top:.8rem;background:#fafbfc}
+details.help summary{cursor:pointer;font-weight:800;font-size:.84rem}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.form-grid .full{grid-column:1/-1}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- Toasts ---------- */
+.toasts{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);display:flex;flex-direction:column;gap:.5rem;align-items:center;z-index:200;pointer-events:none}
+.toast{pointer-events:auto;display:flex;align-items:center;gap:.9rem;background:var(--navy-deep);color:#fff;padding:.7rem .8rem .7rem 1rem;border-radius:12px;box-shadow:0 12px 34px rgba(0,0,0,.3);font-weight:600;font-size:.85rem;max-width:min(640px,92vw);animation:pop .18s ease}
+.toast.warn{background:#5a4000}
+.toast.err{background:#7a1c1c}
+.toast button{border:0;background:var(--gold);color:var(--navy-deep);font-weight:900;border-radius:8px;padding:.4rem .7rem;font-size:.78rem}
+.toast .x{background:transparent;color:rgba(255,255,255,.7);font-size:1.1rem;padding:.2rem .4rem}
+
+/* ---------- Kleinere schermen ---------- */
+@media (max-width:1180px){.layout{grid-template-columns:220px minmax(0,1fr) 330px}}
+@media (max-width:960px){
+body{overflow:auto;height:auto}
+.layout{display:flex;flex-direction:column}
+.sidebar{border-right:0;border-bottom:1px solid var(--line)}
+.slide-list{display:flex;gap:.4rem;overflow-x:auto;overflow-y:hidden;padding-bottom:.6rem}
+.slide-item{flex:0 0 170px}
+.add-inline{display:none}
+.canvas{padding:1rem}
+.preview-area{min-height:220px}
+.inspector{border-left:0;border-top:1px solid var(--line)}
+.brand div{display:none}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><img src="images/peelpush-logo.png" alt=""><div><strong>Kantinescherm</strong><span>Beheer</span></div></div>
+  <button class="btn btn-outline-gold" id="btn-add" title="Nieuwe slide toevoegen (na de geselecteerde)">＋ Nieuwe slide</button>
+  <button class="icon-btn" id="btn-undo" title="Ongedaan maken (Ctrl+Z)" aria-label="Ongedaan maken">↶</button>
+  <button class="icon-btn" id="btn-redo" title="Opnieuw (Ctrl+Y)" aria-label="Opnieuw">↷</button>
+  <div class="tb-spacer"></div>
+  <div class="status" id="status" aria-live="polite"><span class="dot"></span><span class="txt">Laden…</span></div>
+  <button class="btn btn-ghost" id="btn-play" title="Speel de slideshow af in een nieuw venster, inclusief niet-gepubliceerde wijzigingen">▶ Afspelen</button>
+  <button class="btn btn-ghost" id="btn-settings">⚙ Instellingen</button>
+  <button class="btn btn-primary" id="btn-publish">Publiceren</button>
+</header>
+
+<main class="layout">
+  <aside class="sidebar" aria-label="Slides">
+    <div class="panel-head"><span>Slides</span><span id="slide-count"></span></div>
+    <ol class="slide-list" id="slide-list"></ol>
+    <button class="add-inline" id="btn-add-bottom">＋ Slide toevoegen</button>
+  </aside>
+
+  <section class="canvas" aria-label="Voorbeeld">
+    <div class="preview-area" id="preview-area">
+      <div class="preview-box" id="preview-box">
+        <iframe id="preview-frame" title="Voorbeeld van de slide" src="index.html?preview=slide"></iframe>
+      </div>
+    </div>
+    <div class="canvas-bar">
+      <button class="icon-btn light" id="btn-prev" title="Vorige slide (↑)" aria-label="Vorige slide">‹</button>
+      <span id="pos">–</span>
+      <button class="icon-btn light" id="btn-next" title="Volgende slide (↓)" aria-label="Volgende slide">›</button>
+      <span class="sep"></span>
+      <span>Voorbeeld precies zoals op de tv (1920 × 1080)</span>
+    </div>
+  </section>
+
+  <aside class="inspector" id="inspector" aria-label="Eigenschappen"></aside>
+</main>
+
+<div id="modal-root"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<input type="file" id="file-input" accept="image/*" hidden>
+<input type="file" id="import-input" accept=".js,.json,text/javascript,application/json" hidden>
+
+<script>
+'use strict';
+/* =====================================================================
+   INSTELLINGEN
+   ===================================================================== */
+const DRAFT_KEY='peelpush-admin-concept-v1';
+const CFG_KEY='peelpush-admin-github-v1';
+const DEFAULT_DURATION_SEC=20;
+const MAX_IMAGE_SIDE=1920;          // grotere foto's worden automatisch verkleind
+const RECOMPRESS_ABOVE_BYTES=900*1024;
+const IMAGE_EXT=/\.(png|jpe?g|gif|webp|svg|avif)$/i;
+
+/* =====================================================================
+   SLIDETYPES — velden die in het rechterpaneel verschijnen.
+   De sjablonen zelf (de opmaak) staan in index.html.
+   ===================================================================== */
+const TITLE_HINT='Enter = nieuwe regel op het scherm.';
+const TYPES={
+  welkom:{name:'Welkom',desc:'Logo, grote titel en een speler in actie.',
+    sketch:[[40,14,20,32,'c'],[22,56,48,10,'g'],[74,8,20,92,'i']],
+    fields:[
+      {key:'title',label:'Titel',type:'textarea',rows:2},
+      {key:'logo',label:'Logo',type:'image'},
+      {key:'image',label:'Speler rechts',type:'image',hint:'Een uitgeknipte foto (PNG zonder achtergrond) werkt het mooist.'},
+      {key:'strokes',label:'Gele verfstrepen tonen',type:'checkbox'}],
+    defaults:{title:'Welkom bij VC Peelpush!',logo:'images/peelpush-logo.png',image:'images/welkom-speler.png',strokes:true}},
+
+  evenement:{name:'Evenement',desc:'Aankondiging met poster, datum, tijd en locatie.',
+    sketch:[[8,22,15,4,'g'],[8,30,34,10,'g'],[8,42,26,10,'g'],[8,57,28,4,'w'],[8,67,9,6,'g'],[19,67,7,6,'g'],[28,67,12,6,'g'],[58,8,32,84,'i']],
+    fields:[
+      {key:'eyebrow',label:'Bovenregel',type:'text'},
+      {key:'title',label:'Titel',type:'textarea',rows:2,hint:TITLE_HINT},
+      {key:'text',label:'Omschrijving',type:'textarea',rows:2},
+      {key:'details',label:'Gele labels',type:'textarea',rows:3,hint:'Eén label per regel, bijv. datum, tijd en locatie.'},
+      {key:'note',label:'Kleine regel onderaan',type:'text'},
+      {key:'image',label:'Poster',type:'image',hint:'Staand formaat werkt het best.'}],
+    defaults:{eyebrow:'Binnenkort...',title:'Naam van\nhet evenement',text:'Korte omschrijving van het evenement.',details:'ZA 1 FEB\n20:00\nDE KÖRREF',note:'',image:''}},
+
+  foto:{name:'Actiefoto',desc:'Eén grote foto met een titel erboven.',
+    sketch:[[34,9,32,8,'g'],[22,23,56,68,'i']],
+    fields:[
+      {key:'title',label:'Titel',type:'text'},
+      {key:'image',label:'Foto',type:'image'},
+      {key:'caption',label:'Onderschrift (optioneel)',type:'text'}],
+    defaults:{title:'Actie bij Peelpush',image:'',caption:''}},
+
+  speler:{name:'Speler in de spotlight',desc:'Speler van de maand, een clubheld of een vrijwilliger.',
+    sketch:[[8,28,18,4,'g'],[8,36,36,12,'g'],[8,52,20,5,'w'],[8,62,30,4,'w'],[8,69,26,4,'w'],[60,6,26,94,'i']],
+    fields:[
+      {key:'eyebrow',label:'Bovenregel',type:'text'},
+      {key:'title',label:'Naam',type:'textarea',rows:2,hint:TITLE_HINT},
+      {key:'subtitle',label:'Team of functie',type:'text'},
+      {key:'text',label:'Tekst',type:'textarea',rows:3},
+      {key:'image',label:'Foto',type:'image',hint:'Een uitgeknipte foto (PNG zonder achtergrond) werkt het mooist.'}],
+    defaults:{eyebrow:'SPELER VAN DE MAAND',title:'Naam speler',subtitle:'Dames 1',text:'',image:''}},
+
+  mededeling:{name:'Mededeling',desc:'Vrije slide: titel, tekst en eventueel een afbeelding.',
+    sketch:[[8,22,14,4,'g'],[8,30,40,12,'g'],[8,47,38,4,'w'],[8,54,34,4,'w'],[8,61,30,4,'w'],[8,71,20,8,'g'],[60,14,32,72,'i']],
+    fields:[
+      {key:'eyebrow',label:'Bovenregel',type:'text'},
+      {key:'title',label:'Titel',type:'textarea',rows:2,hint:TITLE_HINT},
+      {key:'text',label:'Tekst',type:'textarea',rows:4},
+      {key:'highlight',label:'Geel blok (optioneel)',type:'text',hint:'Bijv. een website, datum of korting.'},
+      {key:'image',label:'Afbeelding rechts (optioneel)',type:'image',hint:'Zonder afbeelding komt de tekst gecentreerd te staan.'}],
+    defaults:{eyebrow:'',title:'Titel van\nde mededeling',text:'',highlight:'',image:''}},
+
+  sponsor:{name:'Sponsor',desc:'Groot sponsorlogo met een label erboven.',
+    sketch:[[40,14,20,4,'g'],[28,24,44,44,'q'],[32,76,36,7,'g']],
+    fields:[
+      {key:'label',label:'Label boven het logo',type:'text',hint:'Bijv. SPONSOR of PREMIUM BUSINESSPARTNER.'},
+      {key:'logo',label:'Logo',type:'image'},
+      {key:'card',label:'Logo op een wit vlak tonen',type:'checkbox',def:false,hint:'Zet dit aan voor logo\'s met donkere letters of een witte achtergrond. Uit = logo direct op de blauwe achtergrond (alleen mooi bij lichte/witte logo\'s).'},
+      {key:'title',label:'Tekst onder het logo',type:'textarea',rows:2},
+      {key:'text',label:'Kleine tekst',type:'textarea',rows:2}],
+    defaults:{label:'BUSINESSPARTNER',logo:'',card:true,title:'',text:''}},
+
+  logowand:{name:'Logowand',desc:'Meerdere sponsorlogo\'s samen op een witte kaart.',
+    sketch:[[30,8,40,8,'g'],[10,24,80,66,'q'],[16,32,20,14,'i'],[40,32,20,14,'i'],[64,32,20,14,'i'],[16,62,20,14,'i'],[40,62,20,14,'i'],[64,62,20,14,'i']],
+    fields:[
+      {key:'eyebrow',label:'Bovenregel',type:'text'},
+      {key:'title',label:'Titel',type:'textarea',rows:2,hint:TITLE_HINT},
+      {key:'text',label:'Tekst (optioneel)',type:'textarea',rows:2},
+      {key:'logos',label:'Logo\'s',type:'images',hint:'De logo\'s worden automatisch netjes in een raster gezet. Tot ongeveer 15 logo\'s blijft het goed leesbaar.'}],
+    defaults:{eyebrow:'',title:'Helden van Peelpush',text:'',logos:[]}},
+
+  actie:{name:'Actie / aanbieding',desc:'Kaart met logo en een opvallende korting.',
+    sketch:[[18,8,64,84,'o'],[44,13,12,21,'c'],[44,38,12,4,'g'],[30,45,40,9,'g'],[34,56,32,9,'g'],[40,70,20,9,'g']],
+    fields:[
+      {key:'logo',label:'Logo',type:'image'},
+      {key:'small',label:'Kleine regel boven de titel',type:'text'},
+      {key:'title',label:'Titel',type:'textarea',rows:2,hint:TITLE_HINT},
+      {key:'badge',label:'Geel blok',type:'text',hint:'Bijv. 20% KORTING.'},
+      {key:'text',label:'Tekst',type:'textarea',rows:2}],
+    defaults:{logo:'',small:'',title:'Titel van\nde actie',badge:'10% KORTING',text:''}},
+
+  cta:{name:'Oproep',desc:'Oproep met punten, een knop en een QR-code.',
+    sketch:[[44,11,12,4,'g'],[28,19,44,11,'g'],[24,35,52,4,'w'],[20,47,13,7,'o'],[35,47,13,7,'o'],[50,47,13,7,'o'],[65,47,13,7,'o'],[30,68,24,8,'g'],[60,63,10,18,'q']],
+    fields:[
+      {key:'eyebrow',label:'Bovenregel',type:'text'},
+      {key:'title',label:'Titel',type:'textarea',rows:2,hint:TITLE_HINT},
+      {key:'text',label:'Tekst',type:'textarea',rows:3},
+      {key:'points',label:'Punten',type:'textarea',rows:4,hint:'Eén punt per regel.'},
+      {key:'button',label:'Tekst in de gele knop',type:'text'},
+      {key:'qr',label:'QR-code verwijst naar',type:'text',hint:'Een e-mailadres of een webadres (https://…). Leeg = geen QR-code.'},
+      {key:'qrLabel',label:'Tekst onder de QR-code',type:'text'}],
+    defaults:{eyebrow:'DOE MEE',title:'Titel van\nde oproep',text:'',points:'',button:'Meld je aan!',qr:'',qrLabel:'Scan mij'}},
+
+  social:{name:'Volg ons',desc:'Social media-kanalen van de club.',
+    sketch:[[36,15,28,10,'g'],[24,38,12,22,'c'],[44,38,12,22,'c'],[64,38,12,22,'c'],[24,65,12,4,'g'],[44,65,12,4,'g'],[64,65,12,4,'g']],
+    fields:[
+      {key:'title',label:'Titel',type:'text'},
+      {key:'instagram',label:'Instagram',type:'text',hint:'Laat een kanaal leeg om het te verbergen.'},
+      {key:'facebook',label:'Facebook',type:'text'},
+      {key:'website',label:'Website',type:'text'},
+      {key:'text',label:'Kleine tekst onderaan',type:'text'}],
+    defaults:{title:'Volg ons!',instagram:'@VC Peelpush',facebook:'@Peelpush Volleybalvereniging',website:'',text:''}},
+
+  'uitslagen-dames':{name:'Uitslagen dames',desc:'Laatste uitslag van Dames 1 t/m 8, automatisch uit Nevobo.',
+    sketch:[[8,8,34,9,'g'],[8,24,41,13,'r'],[51,24,41,13,'r'],[8,40,41,13,'r'],[51,40,41,13,'r'],[8,56,41,13,'r'],[51,56,41,13,'r'],[8,72,41,13,'r'],[51,72,41,13,'r']],
+    fields:[
+      {key:'title',label:'Titel',type:'text'},
+      {type:'info',text:'De uitslagen worden automatisch iedere 5 minuten uit de Nevobo-feed gehaald. Hier hoef je verder niets in te vullen.'}],
+    defaults:{title:'Uitslagen Dames 1–8'}},
+
+  'uitslagen-heren-jeugd':{name:'Uitslagen heren & jeugd',desc:'Heren 1–3 links en de jeugdteams rechts, automatisch uit Nevobo.',
+    sketch:[[8,8,40,9,'g'],[8,22,10,4,'g'],[51,22,10,4,'g'],[8,29,41,14,'r'],[51,29,41,14,'r'],[8,46,41,14,'r'],[51,46,41,14,'r'],[8,63,41,14,'r'],[51,63,41,14,'r']],
+    fields:[
+      {key:'title',label:'Titel',type:'text'},
+      {key:'leftTitle',label:'Kop linkerkolom',type:'text'},
+      {key:'rightTitle',label:'Kop rechterkolom',type:'text'},
+      {type:'info',text:'De uitslagen worden automatisch iedere 5 minuten uit de Nevobo-feed gehaald.'}],
+    defaults:{title:'Uitslagen Heren & Jeugd',leftTitle:'HEREN',rightTitle:'JEUGD'}},
+
+  afbeelding:{name:'Volledige afbeelding',desc:'Eén afbeelding over het hele scherm, bijv. een poster uit Canva.',
+    sketch:[[0,0,100,100,'i'],[30,84,40,6,'w']],
+    fields:[
+      {key:'image',label:'Afbeelding',type:'image',hint:'Het beste formaat is 1920 × 1080 pixels (liggend, 16:9).'},
+      {key:'fit',label:'Passen',type:'select',options:[['contain','Hele afbeelding tonen'],['cover','Scherm vullen (randen vallen weg)']]},
+      {key:'caption',label:'Onderschrift (optioneel)',type:'text'}],
+    defaults:{image:'',fit:'contain',caption:''}}
+};
+const TYPE_ORDER=['mededeling','evenement','foto','sponsor','logowand','speler','actie','afbeelding','cta','social','welkom','uitslagen-dames','uitslagen-heren-jeugd'];
+
+/* =====================================================================
+   HULPFUNCTIES
+   ===================================================================== */
+const $=sel=>document.querySelector(sel);
+const clone=o=>JSON.parse(JSON.stringify(o));
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+const store={
+  get(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}},
+  del(k){try{localStorage.removeItem(k);}catch(e){}}
+};
+function uid(){return 's-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function todayString(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function shortDate(s){const d=new Date(s+'T12:00:00');return isNaN(d)?s:d.toLocaleDateString('nl-NL',{day:'numeric',month:'short'});}
+function fileName(p){return String(p||'').split('/').pop();}
+function debounce(fn,ms){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms);};}
+function sketchHtml(type,extraClass=''){
+  const t=TYPES[type];
+  const parts=(t?.sketch||[]).map(([x,y,w,h,k])=>`<i class="${k}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></i>`).join('');
+  return `<div class="sk ${extraClass}">${parts}</div>`;
+}
+
+/* =====================================================================
+   TOESTAND
+   ===================================================================== */
+const state={
+  doc:{version:1,settings:{slideDurationSec:DEFAULT_DURATION_SEC},slides:[]},
+  selectedId:null,
+  pending:{},            // nieuw gekozen afbeeldingen: pad → data-URL (nog niet gepubliceerd)
+  cache:{},              // net gepubliceerde afbeeldingen, voor het voorbeeld tot de website is bijgewerkt
+  publishedJson:'',      // inhoud zoals die nu online staat
+  publishedSha:null,     // versie van slides.js op GitHub (om gelijktijdig publiceren te herkennen)
+  knownImages:new Set(),
+  githubImagesLoaded:false,
+  draftSaveFailed:false,
+  busy:false
+};
+let cfg=Object.assign({owner:'',repo:'',branch:'main',dir:'',token:''},store.get(CFG_KEY)||{});
+
+function hasGithub(){return !!(cfg.owner&&cfg.repo&&cfg.token);}
+function slides(){return state.doc.slides;}
+function selectedIndex(){return slides().findIndex(s=>s.id===state.selectedId);}
+function selected(){return slides()[selectedIndex()]||null;}
+function resolveImg(path){return state.pending[path]||state.cache[path]||path||'';}
+function isDirty(){return JSON.stringify(state.doc)!==state.publishedJson||referencedPending().length>0;}
+function slideImagePaths(s){
+  const out=[];
+  Object.values(s||{}).forEach(v=>{
+    if(typeof v==='string')out.push(v);
+    else if(Array.isArray(v))v.forEach(x=>{if(typeof x==='string')out.push(x);});
+  });
+  return out;
+}
+function referencedPending(){
+  const used=new Set();
+  slides().forEach(s=>slideImagePaths(s).forEach(v=>{if(state.pending[v])used.add(v);}));
+  return [...used];
+}
+function defaultDuration(){return Number(state.doc.settings?.slideDurationSec)||DEFAULT_DURATION_SEC;}
+
+function normalizeDoc(doc){
+  const d=(doc&&typeof doc==='object')?clone(doc):{};
+  d.version=d.version||1;
+  d.settings=Object.assign({slideDurationSec:DEFAULT_DURATION_SEC},d.settings||{});
+  d.slides=Array.isArray(d.slides)?d.slides.filter(s=>s&&typeof s==='object'):[];
+  const seen=new Set();
+  d.slides.forEach(s=>{
+    if(!s.id||seen.has(s.id))s.id=uid();
+    seen.add(s.id);
+    if(!s.type)s.type='mededeling';
+    if(s.enabled===undefined)s.enabled=true;
+  });
+  return d;
+}
+function newSlide(type){
+  return Object.assign({id:uid(),type,enabled:true},clone(TYPES[type]?.defaults||{}));
+}
+function slideLabel(s){
+  const t=TYPES[s.type];
+  const first=v=>String(v||'').split('\n').map(x=>x.trim()).filter(Boolean).join(' ');
+  if(s.type==='foto'||s.type==='afbeelding'){
+    const ownTitle=s.type==='foto'&&!/^actie bij peelpush!?$/i.test(String(s.title||'').trim())?first(s.title):'';
+    return first(s.caption)||ownTitle||fileName(s.image)||t.name;
+  }
+  if(s.type==='sponsor')return prettyName(s.logo)||first(s.title)||first(s.label)||t.name;
+  return first(s.title)||t?.name||s.type;
+}
+/* 'images/sponsor-de-heere-van-meijel.png' → 'De heere van meijel' (naam in de slidelijst) */
+function prettyName(path){
+  const base=fileName(path).replace(/\.[^.]+$/,'').replace(/^(sponsor|logo)[-_]/i,'').replace(/[-_]+/g,' ').trim();
+  return base?base.charAt(0).toUpperCase()+base.slice(1):'';
+}
+function scheduleInfo(s){
+  const today=todayString();
+  if(s.until&&s.until<today)return{flag:'expired',text:'Verlopen'};
+  if(s.from&&s.from>today)return{flag:'later',text:'Vanaf '+shortDate(s.from)};
+  if(s.until)return{flag:'',text:'t/m '+shortDate(s.until)};
+  return null;
+}
+
+/* =====================================================================
+   ONGEDAAN MAKEN
+   ===================================================================== */
+const history={undo:[],redo:[],open:false,timer:null};
+function beginChange(){
+  if(!history.open){
+    history.undo.push(JSON.stringify(state.doc));
+    if(history.undo.length>150)history.undo.shift();
+    history.redo=[];
+    history.open=true;
+  }
+  clearTimeout(history.timer);
+  history.timer=setTimeout(()=>{history.open=false;},800);
+}
+function closeChange(){clearTimeout(history.timer);history.open=false;}
+function change(fn,{discrete=false,thumbs=[],inspector=false}={}){
+  if(discrete)closeChange();
+  beginChange();
+  fn();
+  if(discrete)closeChange();
+  afterChange({thumbs,inspector});
+}
+function restoreFrom(stackFrom,stackTo){
+  closeChange();
+  if(!stackFrom.length)return;
+  stackTo.push(JSON.stringify(state.doc));
+  state.doc=JSON.parse(stackFrom.pop());
+  if(!selected())state.selectedId=slides()[Math.min(Math.max(0,selectedIndex()),slides().length-1)]?.id||slides()[0]?.id||null;
+  const focusKey=document.activeElement?.dataset?.key;
+  afterChange({thumbs:'all',inspector:true});
+  if(focusKey){const el=$(`#inspector [data-key="${CSS.escape(focusKey)}"]`);if(el&&el.focus)el.focus();}
+}
+function undo(){restoreFrom(history.undo,history.redo);}
+function redo(){restoreFrom(history.redo,history.undo);}
+
+function afterChange({thumbs=[],inspector=false}={}){
+  renderList();
+  if(inspector)renderInspector();
+  sendMainPreview();
+  if(thumbs==='all')slides().forEach(s=>queueThumb(s.id));
+  else thumbs.forEach(queueThumb);
+  updateChrome();
+  saveDraftSoon();
+}
+
+/* =====================================================================
+   CONCEPT (automatisch bewaren in deze browser)
+   ===================================================================== */
+const saveDraftSoon=debounce(saveDraft,400);
+function saveDraft(){
+  if(!isDirty()){store.del(DRAFT_KEY);state.draftSaveFailed=false;return;}
+  const pending={};
+  referencedPending().forEach(p=>pending[p]=state.pending[p]);
+  const ok=store.set(DRAFT_KEY,{doc:state.doc,pending,base:state.publishedJson,savedAt:Date.now()});
+  if(!ok&&!state.draftSaveFailed){
+    toast('Het concept is te groot om in deze browser te bewaren (veel nieuwe afbeeldingen). Publiceer op tijd zodat er niets verloren gaat.','warn',9000);
+  }
+  state.draftSaveFailed=!ok;
+}
+window.addEventListener('beforeunload',e=>{
+  saveDraft();
+  if(state.draftSaveFailed&&isDirty()){e.preventDefault();e.returnValue='';}
+});
+
+/* =====================================================================
+   LADEN
+   ===================================================================== */
+function loadSiteSlides(){
+  return new Promise(resolve=>{
+    const prev=window.PEELPUSH_SLIDES;
+    window.PEELPUSH_SLIDES=undefined;
+    const s=document.createElement('script');
+    s.src=location.protocol==='file:'?'slides.js':'slides.js?_='+Date.now();
+    s.onload=()=>{s.remove();resolve(window.PEELPUSH_SLIDES?clone(window.PEELPUSH_SLIDES):null);window.PEELPUSH_SLIDES=prev;};
+    s.onerror=()=>{s.remove();window.PEELPUSH_SLIDES=prev;resolve(null);};
+    document.head.appendChild(s);
+  });
+}
+function parseSlidesJs(text){
+  const a=text.indexOf('{'),b=text.lastIndexOf('}');
+  if(a>=0&&b>a){try{return JSON.parse(text.slice(a,b+1));}catch(e){}}
+  // Handmatig bewerkt bestand met losse JavaScript-notatie.
+  const win={};
+  new Function('window',String(text)+'\n;')(win);
+  if(!win.PEELPUSH_SLIDES)throw new Error('slides.js bevat geen PEELPUSH_SLIDES');
+  return win.PEELPUSH_SLIDES;
+}
+function serializeDoc(doc){
+  return `/* =====================================================================
+   VC PEELPUSH KANTINESCHERM — INHOUD VAN DE SLIDES
+   Dit bestand wordt normaal automatisch geschreven door admin.html.
+   Handmatig aanpassen mag, maar houd de opbouw (geldige JSON) intact.
+   Laatst bijgewerkt: ${new Date().toLocaleString('nl-NL')}
+   ===================================================================== */
+window.PEELPUSH_SLIDES = ${JSON.stringify(doc,null,2)};
+`;
+}
+function collectKnownImages(){
+  ['images/peelpush-logo.png','images/verfstreep.png'].forEach(p=>state.knownImages.add(p));
+  const add=s=>slideImagePaths(s).forEach(v=>{if(/^images\//.test(v)&&IMAGE_EXT.test(v))state.knownImages.add(v);});
+  slides().forEach(add);
+  try{JSON.parse(state.publishedJson).slides.forEach(add);}catch(e){}
+  Object.keys(state.pending).forEach(p=>state.knownImages.add(p));
+}
+
+async function init(){
+  autodetectRepo();
+  let published=null,source='';
+  if(hasGithub()){
+    try{
+      const r=await readSlidesFromGithub();
+      if(r){published=r.doc;state.publishedSha=r.sha;source='github';}
+    }catch(e){
+      toast('GitHub niet bereikbaar ('+e.message+'). De versie van de website wordt gebruikt.','warn',8000);
+    }
+  }
+  if(!published){published=await loadSiteSlides();source=published?'site':'';}
+  if(!published){
+    published={version:1,settings:{slideDurationSec:DEFAULT_DURATION_SEC},slides:[newSlide('welkom')]};
+    toast('slides.js niet gevonden — je begint met een lege slideshow.','warn',7000);
+  }
+  published=normalizeDoc(published);
+  state.publishedJson=JSON.stringify(published);
+  const draft=store.get(DRAFT_KEY);
+  if(draft&&draft.doc&&JSON.stringify(draft.doc)!==state.publishedJson){
+    state.doc=normalizeDoc(draft.doc);
+    state.pending=draft.pending||{};
+    const conflict=draft.base&&draft.base!==state.publishedJson;
+    toast(conflict
+      ?'Je niet-gepubliceerde wijzigingen zijn teruggezet. Let op: intussen is er online iets anders gepubliceerd.'
+      :'Je niet-gepubliceerde wijzigingen zijn teruggezet.','info',9000,{label:'Weggooien',run:discardDraft});
+  }else{
+    state.doc=clone(published);
+    store.del(DRAFT_KEY);
+  }
+  collectKnownImages();
+  state.selectedId=slides()[0]?.id||null;
+  renderList();renderInspector();sendMainPreview();updateChrome();
+  if(hasGithub())loadGithubImages().catch(()=>{});
+  console.info('Slides geladen uit',source||'(leeg)');
+}
+
+async function discardDraft(){
+  const ok=await ask('Wijzigingen weggooien?','Alle wijzigingen die nog niet zijn gepubliceerd gaan verloren. De versie die nu op het scherm staat blijft gewoon staan.','Weggooien','danger');
+  if(!ok)return;
+  state.pending={};
+  change(()=>{state.doc=normalizeDoc(JSON.parse(state.publishedJson));},{discrete:true});
+  if(!selected())state.selectedId=slides()[0]?.id||null;
+  store.del(DRAFT_KEY);
+  afterChange({thumbs:'all',inspector:true});
+  toast('Teruggezet naar de gepubliceerde versie.');
+}
+
+/* =====================================================================
+   SLIDELIJST (links)
+   ===================================================================== */
+const listEl=$('#slide-list');
+const items=new Map();   // id → {li, thumb, frame}
+const thumbObserver=new IntersectionObserver(entries=>{
+  entries.forEach(en=>{
+    if(!en.isIntersecting)return;
+    const it=[...items.values()].find(x=>x.thumb===en.target);
+    if(it&&!it.frame)createThumbFrame(it);
+  });
+},{root:listEl,rootMargin:'300px'});
+
+function createItem(s){
+  const li=document.createElement('li');
+  li.className='slide-item';
+  li.tabIndex=0;
+  li.draggable=true;
+  li.dataset.id=s.id;
+  li.innerHTML=`<div class="si-num"></div><div class="si-body"><div class="si-thumb"><span class="si-flag" hidden></span></div><div class="si-title"></div><div class="si-sub"></div></div>`;
+  const it={li,thumb:li.querySelector('.si-thumb'),frame:null,id:s.id};
+  thumbObserver.observe(it.thumb);
+  return it;
+}
+function createThumbFrame(it){
+  const f=document.createElement('iframe');
+  f.src='index.html?preview=slide&nofeed=1';
+  f.tabIndex=-1;
+  f.setAttribute('aria-hidden','true');
+  f.title='';
+  f.addEventListener('load',()=>sendThumb(it.id));
+  it.thumb.prepend(f);
+  it.frame=f;
+  scaleThumb(it);
+}
+function scaleThumb(it){
+  if(!it.frame)return;
+  const w=it.thumb.clientWidth||200;
+  it.frame.style.transform=`scale(${w/1920})`;
+}
+new ResizeObserver(()=>items.forEach(scaleThumb)).observe(listEl);
+
+function renderList(){
+  const list=slides();
+  const ids=new Set(list.map(s=>s.id));
+  for(const [id,it] of items){if(!ids.has(id)){thumbObserver.unobserve(it.thumb);it.li.remove();items.delete(id);}}
+  list.forEach((s,i)=>{
+    let it=items.get(s.id);
+    if(!it){it=createItem(s);items.set(s.id,it);}
+    const sched=scheduleInfo(s);
+    it.li.querySelector('.si-num').textContent=i+1;
+    it.li.querySelector('.si-title').textContent=slideLabel(s);
+    const sub=[TYPES[s.type]?.name||s.type];
+    if(sched)sub.push(sched.text);
+    if(Number(s.duration)>0)sub.push(s.duration+' sec');
+    it.li.querySelector('.si-sub').textContent=sub.join(' · ');
+    const flag=it.li.querySelector('.si-flag');
+    const off=s.enabled===false;
+    flag.hidden=!(off||sched?.flag);
+    flag.className='si-flag '+(off?'off':sched?.flag||'');
+    flag.textContent=off?'UIT':sched?.flag==='expired'?'VERLOPEN':sched?.flag==='later'?'GEPLAND':'';
+    it.li.classList.toggle('is-off',off);
+    it.li.classList.toggle('is-expired',sched?.flag==='expired');
+    it.li.classList.toggle('is-selected',s.id===state.selectedId);
+    it.li.setAttribute('aria-current',s.id===state.selectedId?'true':'false');
+    const at=listEl.children[i];
+    if(at!==it.li)listEl.insertBefore(it.li,at||null);
+  });
+  const on=list.filter(s=>s.enabled!==false).length;
+  $('#slide-count').textContent=list.length?`${on} van ${list.length} aan`:'';
+  const idx=selectedIndex();
+  $('#pos').textContent=list.length?`Slide ${idx+1} van ${list.length}`:'Geen slides';
+  $('#btn-prev').disabled=idx<=0;
+  $('#btn-next').disabled=idx<0||idx>=list.length-1;
+}
+
+function select(id,{scroll=true}={}){
+  if(!id||id===state.selectedId&&$('#inspector').childElementCount)return;
+  closeChange();
+  state.selectedId=id;
+  renderList();renderInspector();sendMainPreview();
+  if(scroll)items.get(id)?.li.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+listEl.addEventListener('click',e=>{const li=e.target.closest('.slide-item');if(li)select(li.dataset.id,{scroll:false});});
+
+/* Slepen om de volgorde te wijzigen */
+let dragId=null;
+listEl.addEventListener('dragstart',e=>{
+  const li=e.target.closest('.slide-item');if(!li)return;
+  dragId=li.dataset.id;li.classList.add('dragging');
+  e.dataTransfer.effectAllowed='move';
+  try{e.dataTransfer.setData('text/plain',dragId);}catch(err){}
+});
+listEl.addEventListener('dragend',()=>{dragId=null;clearDropMarks();listEl.querySelectorAll('.dragging').forEach(x=>x.classList.remove('dragging'));});
+function clearDropMarks(){listEl.querySelectorAll('.drop-before,.drop-after').forEach(x=>x.classList.remove('drop-before','drop-after'));}
+function dropTarget(e){
+  const li=e.target.closest('.slide-item');if(!li)return null;
+  const r=li.getBoundingClientRect();
+  const horizontal=getComputedStyle(listEl).display==='flex';
+  const after=horizontal?(e.clientX>r.left+r.width/2):(e.clientY>r.top+r.height/2);
+  return{li,after};
+}
+listEl.addEventListener('dragover',e=>{
+  if(!dragId)return;
+  e.preventDefault();
+  const t=dropTarget(e);clearDropMarks();
+  if(t&&t.li.dataset.id!==dragId)t.li.classList.add(t.after?'drop-after':'drop-before');
+});
+listEl.addEventListener('drop',e=>{
+  if(!dragId)return;
+  e.preventDefault();
+  const t=dropTarget(e);clearDropMarks();
+  if(!t||t.li.dataset.id===dragId)return;
+  const from=slides().findIndex(s=>s.id===dragId);
+  let to=slides().findIndex(s=>s.id===t.li.dataset.id)+(t.after?1:0);
+  if(from<to)to--;
+  if(from===to)return;
+  moveSlide(from,to);
+});
+function moveSlide(from,to){
+  if(to<0||to>=slides().length)return;
+  change(()=>{const [s]=slides().splice(from,1);slides().splice(to,0,s);},{discrete:true});
+}
+
+/* =====================================================================
+   VOORBEELD (midden) + MINIATUREN
+   ===================================================================== */
+const frame=$('#preview-frame');
+const box=$('#preview-box');
+const area=$('#preview-area');
+function fitPreview(){
+  const aw=area.clientWidth,ah=area.clientHeight;
+  if(!aw||!ah)return;
+  const s=Math.min(aw/1920,ah/1080);
+  box.style.width=Math.floor(1920*s)+'px';
+  box.style.height=Math.floor(1080*s)+'px';
+  frame.style.transform=`scale(${s})`;
+}
+new ResizeObserver(fitPreview).observe(area);
+frame.addEventListener('load',()=>{mainReady=true;sendMainPreview();});
+
+function imagesFor(slide){
+  const out={};
+  slideImagePaths(slide).forEach(v=>{if(state.pending[v]||state.cache[v])out[v]=resolveImg(v);});
+  return out;
+}
+function renderMessage(slide){
+  return{type:'peelpush-render',slide:slide?clone(slide):null,settings:state.doc.settings,images:imagesFor(slide)};
+}
+let mainReady=false;
+const sendMainPreview=debounce(()=>{
+  if(!mainReady||!frame.contentWindow)return;
+  frame.contentWindow.postMessage(renderMessage(selected()),'*');
+},60);
+const thumbTimers=new Map();
+function queueThumb(id){
+  clearTimeout(thumbTimers.get(id));
+  thumbTimers.set(id,setTimeout(()=>sendThumb(id),350));
+}
+function sendThumb(id){
+  const it=items.get(id);const s=slides().find(x=>x.id===id);
+  if(it?.frame?.contentWindow&&s)it.frame.contentWindow.postMessage(renderMessage(s),'*');
+}
+let playWindow=null;
+window.addEventListener('message',e=>{
+  const msg=e.data;
+  if(!msg||msg.type!=='peelpush-ready')return;
+  if(e.source===frame.contentWindow){mainReady=true;sendMainPreview();return;}
+  for(const it of items.values()){if(it.frame&&e.source===it.frame.contentWindow){sendThumb(it.id);return;}}
+  if(msg.mode==='play'&&e.source){
+    const enabled=slides().filter(s=>s.enabled!==false);
+    const start=Math.max(0,enabled.findIndex(s=>s.id===state.selectedId));
+    const images={};slides().forEach(s=>Object.assign(images,imagesFor(s)));
+    e.source.postMessage({type:'peelpush-play',data:clone(state.doc),images,start},'*');
+  }
+});
+
+/* =====================================================================
+   EIGENSCHAPPEN (rechts)
+   ===================================================================== */
+const inspector=$('#inspector');
+function fieldHtml(f,s){
+  const id='f-'+(f.key||Math.random().toString(36).slice(2));
+  const v=s[f.key];
+  const hint=f.hint?`<div class="hint">${esc(f.hint)}</div>`:'';
+  switch(f.type){
+    case 'info':return `<div class="field"><div class="info-box">${esc(f.text)}</div></div>`;
+    case 'text':return `<div class="field"><label class="lbl" for="${id}">${esc(f.label)}</label><input class="input" id="${id}" data-key="${f.key}" value="${esc(v??'')}" autocomplete="off">${hint}</div>`;
+    case 'textarea':return `<div class="field"><label class="lbl" for="${id}">${esc(f.label)}</label><textarea class="textarea" id="${id}" data-key="${f.key}" rows="${f.rows||3}">${esc(v??'')}</textarea>${hint}</div>`;
+    case 'select':return `<div class="field"><label class="lbl" for="${id}">${esc(f.label)}</label><select class="select" id="${id}" data-key="${f.key}">${f.options.map(([val,lab])=>`<option value="${esc(val)}"${(v??f.options[0][0])===val?' selected':''}>${esc(lab)}</option>`).join('')}</select>${hint}</div>`;
+    case 'checkbox':{const on=v===undefined?f.def!==false:!!v;return `<div class="field"><label class="check"><input type="checkbox" data-key="${f.key}"${on?' checked':''}> ${esc(f.label)}</label>${hint}</div>`;}
+    case 'images':{
+      const list=Array.isArray(v)?v:[];
+      return `<div class="field"><label class="lbl">${esc(f.label)} <span style="color:var(--muted);font-weight:600">(${list.length})</span></label>
+        <div class="imgs-field" data-images-key="${f.key}">
+          ${list.map((p,i)=>`<div class="imgs-item" title="${esc(fileName(p))}">
+            <div class="img-thumb"><img src="${esc(resolveImg(p))}" alt="">${state.pending[p]?'<span class="new-dot" title="Nieuw"></span>':''}</div>
+            <div class="imgs-tools">
+              <button data-act="logo-move" data-key="${f.key}" data-i="${i}" data-dir="-1" ${i===0?'disabled':''} title="Naar voren" aria-label="Naar voren">‹</button>
+              <button data-act="logo-remove" data-key="${f.key}" data-i="${i}" title="Weghalen" aria-label="Weghalen">×</button>
+              <button data-act="logo-move" data-key="${f.key}" data-i="${i}" data-dir="1" ${i===list.length-1?'disabled':''} title="Naar achteren" aria-label="Naar achteren">›</button>
+            </div></div>`).join('')}
+          <button class="imgs-add" data-act="logo-add" data-key="${f.key}">＋<span>Logo toevoegen</span></button>
+        </div>
+        <div class="img-drop-hint">Je kunt ook meerdere bestanden tegelijk hierheen slepen.</div>${hint}</div>`;
+    }
+    case 'image':{
+      const path=v||'';
+      const isNew=!!state.pending[path];
+      return `<div class="field"><label class="lbl">${esc(f.label)}</label>
+        <div class="img-field" data-image-key="${f.key}">
+          <div class="img-thumb">${path?`<img src="${esc(resolveImg(path))}" alt="">`:'<span class="none">Geen afbeelding</span>'}</div>
+          <div>
+            <div class="img-name">${path?esc(fileName(path)):'<span style="color:var(--muted)">Nog niets gekozen</span>'}${isNew?'<span class="new">NIEUW</span>':''}</div>
+            <div class="img-actions">
+              <button class="btn btn-navy btn-sm" data-act="pick-image" data-key="${f.key}">${path?'Wijzigen…':'Kies afbeelding…'}</button>
+              ${path?`<button class="btn btn-light btn-sm" data-act="clear-image" data-key="${f.key}">Weghalen</button>`:''}
+            </div>
+            <div class="img-drop-hint">of sleep een bestand hierheen</div>
+          </div>
+        </div>${hint}</div>`;
+    }
+  }
+  return '';
+}
+function renderInspector(){
+  const s=selected();
+  if(!s){
+    inspector.innerHTML=`<div class="empty-state"><strong>Nog geen slides</strong>Klik op <b>＋ Nieuwe slide</b> om te beginnen.</div>`;
+    return;
+  }
+  const t=TYPES[s.type]||{name:s.type,desc:'Onbekend slidetype',fields:[]};
+  const idx=selectedIndex();
+  const today=todayString();
+  inspector.innerHTML=`
+    <div class="insp-head">
+      <div class="insp-type">${sketchHtml(s.type)}<div><strong>${esc(t.name)}</strong><span>Slide ${idx+1} · ${esc(t.desc)}</span></div></div>
+      <div class="insp-actions">
+        <button class="btn btn-light btn-sm" data-act="move-up" ${idx===0?'disabled':''} title="Eén plek naar voren">↑ Omhoog</button>
+        <button class="btn btn-light btn-sm" data-act="move-down" ${idx===slides().length-1?'disabled':''} title="Eén plek naar achteren">↓ Omlaag</button>
+        <button class="btn btn-light btn-sm" data-act="duplicate" title="Dupliceren (Ctrl+D)">⧉ Dupliceren</button>
+        <button class="btn btn-danger btn-sm" data-act="delete" title="Verwijderen (Delete)">Verwijderen</button>
+      </div>
+    </div>
+    <div class="section">
+      <h3>Inhoud</h3>
+      ${t.fields.map(f=>fieldHtml(f,s)).join('')}
+    </div>
+    <div class="section">
+      <h3>Weergave</h3>
+      <div class="field">
+        <label class="toggle">
+          <div><div class="t-label">Tonen op het scherm</div><div class="t-sub">${s.enabled===false?'Deze slide wordt nu overgeslagen.':'Deze slide draait mee in de slideshow.'}</div></div>
+          <span class="switch"><input type="checkbox" data-key="enabled" ${s.enabled!==false?'checked':''} aria-label="Tonen op het scherm"><span></span></span>
+        </label>
+      </div>
+      <div class="field">
+        <label class="lbl" for="f-duration">Speelduur (seconden)</label>
+        <input class="input" id="f-duration" type="number" min="3" max="600" step="1" data-key="duration" value="${esc(s.duration??'')}" placeholder="Standaard: ${defaultDuration()}">
+        <div class="hint">Leeg laten = standaard (${defaultDuration()} sec, te wijzigen bij Instellingen).</div>
+      </div>
+      <div class="field">
+        <div class="row2">
+          <div><label class="lbl" for="f-from">Tonen vanaf</label><input class="input" id="f-from" type="date" data-key="from" value="${esc(s.from||'')}"></div>
+          <div><label class="lbl" for="f-until">Tonen tot en met</label><input class="input" id="f-until" type="date" data-key="until" value="${esc(s.until||'')}"></div>
+        </div>
+        <div class="hint">Handig voor evenementen: de slide verschijnt en verdwijnt dan vanzelf. Leeg = altijd.${s.until&&s.until<today?' <b style="color:var(--red)">Deze datum is al voorbij, dus de slide wordt niet meer getoond.</b>':''}</div>
+      </div>
+    </div>`;
+}
+
+inspector.addEventListener('input',e=>{
+  const el=e.target;const key=el.dataset.key;
+  if(!key||el.type==='checkbox'||el.tagName==='SELECT')return;
+  const s=selected();if(!s)return;
+  let val=el.value;
+  change(()=>{
+    if(key==='duration'){const n=Math.round(Number(val));if(val===''||!(n>0))delete s.duration;else s.duration=n;}
+    else if(key==='from'||key==='until'){if(val)s[key]=val;else delete s[key];}
+    else s[key]=val;
+  },{thumbs:[s.id]});
+});
+inspector.addEventListener('change',e=>{
+  const el=e.target;const key=el.dataset.key;const s=selected();
+  if(!key||!s)return;
+  if(el.type==='checkbox'){
+    change(()=>{s[key]=el.checked;},{discrete:true,thumbs:[s.id]});
+    if(key==='enabled'){
+      const sub=el.closest('.toggle')?.querySelector('.t-sub');
+      if(sub)sub.textContent=el.checked?'Deze slide draait mee in de slideshow.':'Deze slide wordt nu overgeslagen.';
+    }
+  }else if(el.tagName==='SELECT'){
+    change(()=>{s[key]=el.value;},{discrete:true,thumbs:[s.id]});
+  }else if(key==='from'||key==='until'){
+    closeChange();renderInspectorKeepScroll();
+  }else{
+    closeChange();
+  }
+});
+function renderInspectorKeepScroll(){const y=inspector.scrollTop;renderInspector();inspector.scrollTop=y;}
+
+/* Afbeelding naar een afbeeldingsveld slepen */
+inspector.addEventListener('dragover',e=>{
+  const f=e.target.closest('.img-field,.imgs-field');if(!f||!e.dataTransfer?.types?.includes('Files'))return;
+  e.preventDefault();f.classList.add('drag-over');
+});
+inspector.addEventListener('dragleave',e=>{const f=e.target.closest('.img-field,.imgs-field');if(f&&!f.contains(e.relatedTarget))f.classList.remove('drag-over');});
+inspector.addEventListener('drop',async e=>{
+  const multi=e.target.closest('.imgs-field');
+  if(multi){
+    e.preventDefault();multi.classList.remove('drag-over');
+    const files=[...(e.dataTransfer.files||[])].filter(x=>x.type.startsWith('image/'));
+    if(!files.length){toast('Dat zijn geen afbeeldingen.','warn');return;}
+    const paths=[];for(const file of files){const p=await addImageFile(file);if(p)paths.push(p);}
+    if(paths.length)addToImageList(multi.dataset.imagesKey,paths);
+    return;
+  }
+  const f=e.target.closest('.img-field');if(!f)return;
+  e.preventDefault();f.classList.remove('drag-over');
+  const file=[...(e.dataTransfer.files||[])].find(x=>x.type.startsWith('image/'));
+  if(!file){toast('Dat is geen afbeelding.','warn');return;}
+  const path=await addImageFile(file);
+  if(path)setImageField(f.dataset.imageKey,path);
+});
+function addToImageList(key,paths){
+  const s=selected();if(!s)return;
+  change(()=>{if(!Array.isArray(s[key]))s[key]=[];s[key].push(...paths);},{discrete:true,thumbs:[s.id]});
+  renderInspectorKeepScroll();
+}
+function setImageField(key,path){
+  const s=selected();if(!s)return;
+  change(()=>{s[key]=path;},{discrete:true,thumbs:[s.id]});
+  renderInspectorKeepScroll();
+}
+
+/* =====================================================================
+   ACTIES (knoppen)
+   ===================================================================== */
+document.addEventListener('click',async e=>{
+  const btn=e.target.closest('[data-act]');if(!btn||btn.disabled)return;
+  const act=btn.dataset.act;const s=selected();const idx=selectedIndex();
+  if(act==='pick-image'){
+    const path=await openImagePicker(s?.[btn.dataset.key]);
+    if(path)setImageField(btn.dataset.key,path);
+  }else if(act==='clear-image'){
+    change(()=>{s[btn.dataset.key]='';},{discrete:true,thumbs:[s.id]});renderInspectorKeepScroll();
+  }else if(act==='logo-add'){
+    const path=await openImagePicker(null);
+    if(path)addToImageList(btn.dataset.key,[path]);
+  }else if(act==='logo-remove'||act==='logo-move'){
+    const key=btn.dataset.key,i=Number(btn.dataset.i),dir=Number(btn.dataset.dir||0);
+    change(()=>{
+      const list=s[key];if(!Array.isArray(list))return;
+      if(act==='logo-remove')list.splice(i,1);
+      else if(list[i+dir]!==undefined)[list[i],list[i+dir]]=[list[i+dir],list[i]];
+    },{discrete:true,thumbs:[s.id]});
+    renderInspectorKeepScroll();
+  }else if(act==='move-up'){moveSlide(idx,idx-1);renderInspectorKeepScroll();}
+  else if(act==='move-down'){moveSlide(idx,idx+1);renderInspectorKeepScroll();}
+  else if(act==='duplicate')duplicateSlide();
+  else if(act==='delete')deleteSlide();
+});
+function addSlide(type){
+  const s=newSlide(type);
+  const at=selectedIndex()+1;
+  change(()=>{slides().splice(at>0?at:slides().length,0,s);},{discrete:true});
+  select(s.id);
+  setTimeout(()=>{const first=inspector.querySelector('.section [data-key]');if(first&&first.matches('input,textarea')){first.focus();first.select?.();}},60);
+}
+function duplicateSlide(){
+  const s=selected();if(!s)return;
+  const copy=Object.assign(clone(s),{id:uid()});
+  change(()=>{slides().splice(selectedIndex()+1,0,copy);},{discrete:true});
+  select(copy.id);
+  toast('Slide gedupliceerd.');
+}
+function deleteSlide(){
+  const s=selected();if(!s)return;
+  const idx=selectedIndex();
+  change(()=>{slides().splice(idx,1);},{discrete:true});
+  const next=slides()[Math.min(idx,slides().length-1)];
+  state.selectedId=null;
+  if(next)select(next.id);else{renderList();renderInspector();sendMainPreview();}
+  toast(`“${slideLabel(s)}” verwijderd.`,'info',6000,{label:'Ongedaan maken',run:undo});
+}
+$('#btn-add').onclick=openTypePicker;
+$('#btn-add-bottom').onclick=()=>{state.selectedId=slides()[slides().length-1]?.id||null;openTypePicker();};
+$('#btn-undo').onclick=undo;
+$('#btn-redo').onclick=redo;
+$('#btn-prev').onclick=()=>{const i=selectedIndex();if(i>0)select(slides()[i-1].id);};
+$('#btn-next').onclick=()=>{const i=selectedIndex();if(i<slides().length-1)select(slides()[i+1].id);};
+$('#btn-settings').onclick=openSettings;
+$('#btn-publish').onclick=publish;
+$('#btn-play').onclick=()=>{
+  playWindow=window.open('index.html?preview=play','peelpush-afspelen');
+  if(!playWindow)toast('Je browser blokkeerde het nieuwe venster. Sta pop-ups toe voor deze pagina.','warn');
+};
+
+document.addEventListener('keydown',e=>{
+  if(document.querySelector('.modal-backdrop')){if(e.key==='Escape')closeTopModal();return;}
+  const mod=e.ctrlKey||e.metaKey;
+  const inField=e.target.closest('input,textarea,select,[contenteditable]');
+  if(mod&&e.key.toLowerCase()==='z'&&!e.shiftKey){e.preventDefault();undo();return;}
+  if(mod&&(e.key.toLowerCase()==='y'||(e.key.toLowerCase()==='z'&&e.shiftKey))){e.preventDefault();redo();return;}
+  if(mod&&e.key.toLowerCase()==='s'){e.preventDefault();saveDraft();toast('Je wijzigingen worden automatisch bewaard. Klik op Publiceren om ze op het scherm te zetten.');return;}
+  if(mod&&e.key.toLowerCase()==='d'){e.preventDefault();duplicateSlide();return;}
+  if(inField)return;
+  if(e.key==='ArrowUp'||e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();$('#btn-prev').click();}
+  else if(e.key==='ArrowDown'||e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();$('#btn-next').click();}
+  else if(e.key==='Delete'||e.key==='Backspace'){if(selected()){e.preventDefault();deleteSlide();}}
+});
+
+/* =====================================================================
+   STATUS EN KNOPPEN BOVENIN
+   ===================================================================== */
+function updateChrome(){
+  $('#btn-undo').disabled=!history.undo.length;
+  $('#btn-redo').disabled=!history.redo.length;
+  const st=$('#status');
+  const dirty=isDirty();
+  st.classList.toggle('dirty',dirty&&!state.busy);
+  st.classList.toggle('busy',state.busy);
+  st.querySelector('.txt').textContent=state.busy?'Bezig met publiceren…':dirty?'Niet-gepubliceerde wijzigingen':'Alles staat online';
+  st.title=hasGithub()?`Gekoppeld aan ${cfg.owner}/${cfg.repo} (${cfg.branch||'main'})`:'Nog niet gekoppeld aan GitHub — zie Instellingen';
+  const pub=$('#btn-publish');
+  pub.disabled=state.busy;
+  pub.innerHTML=dirty?'Publiceren <span class="badge-count">●</span>':'Publiceren';
+}
+
+/* =====================================================================
+   MODALS, VRAGEN EN MELDINGEN
+   ===================================================================== */
+const modalStack=[];
+function openModal({title,body,foot='',wide=false,onClose}){
+  const bd=document.createElement('div');
+  bd.className='modal-backdrop';
+  bd.innerHTML=`<div class="modal${wide?' wide':''}" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+    <div class="modal-head"><h2>${esc(title)}</h2><button class="modal-close" aria-label="Sluiten">×</button></div>
+    <div class="modal-body"></div>
+    ${foot!==null?'<div class="modal-foot"></div>':''}
+  </div>`;
+  const m={el:bd,body:bd.querySelector('.modal-body'),foot:bd.querySelector('.modal-foot'),onClose,closed:false};
+  if(typeof body==='string')m.body.innerHTML=body;else if(body)m.body.append(body);
+  if(m.foot){if(foot)m.foot.innerHTML=foot;else m.foot.remove();}
+  m.close=(result)=>{if(m.closed)return;m.closed=true;bd.remove();modalStack.splice(modalStack.indexOf(m),1);m.onClose?.(result);};
+  bd.querySelector('.modal-close').onclick=()=>m.close();
+  bd.addEventListener('mousedown',e=>{if(e.target===bd)m.close();});
+  $('#modal-root').append(bd);
+  modalStack.push(m);
+  setTimeout(()=>{if(bd.contains(document.activeElement))return;const f=bd.querySelector('[autofocus]')||bd.querySelector('.modal-body button,.modal-body input');f?.focus();},30);
+  return m;
+}
+function closeTopModal(){modalStack[modalStack.length-1]?.close();}
+function ask(title,text,okLabel='OK',kind='primary'){
+  return new Promise(resolve=>{
+    const m=openModal({title,body:`<p>${esc(text)}</p>`,
+      foot:`<button class="btn btn-light" data-r="0">Annuleren</button><button class="btn ${kind==='danger'?'btn-danger':'btn-navy'}" data-r="1" autofocus>${esc(okLabel)}</button>`,
+      onClose:r=>resolve(!!r)});
+    m.foot.onclick=e=>{const b=e.target.closest('[data-r]');if(b)m.close(b.dataset.r==='1');};
+  });
+}
+function toast(text,kind='info',ms=4200,action=null){
+  const t=document.createElement('div');
+  t.className='toast '+(kind==='warn'?'warn':kind==='err'?'err':'');
+  t.innerHTML=`<span>${esc(text)}</span>`;
+  if(action){const b=document.createElement('button');b.textContent=action.label;b.onclick=()=>{t.remove();action.run();};t.append(b);}
+  const x=document.createElement('button');x.className='x';x.textContent='×';x.setAttribute('aria-label','Sluiten');x.onclick=()=>t.remove();t.append(x);
+  $('#toasts').append(t);
+  setTimeout(()=>t.remove(),ms);
+}
+
+/* ---------- Nieuwe slide kiezen ---------- */
+function openTypePicker(){
+  const grid=document.createElement('div');
+  grid.className='type-grid';
+  grid.innerHTML=TYPE_ORDER.map(type=>`<button class="type-card" data-type="${type}">${sketchHtml(type)}<strong>${esc(TYPES[type].name)}</strong><span>${esc(TYPES[type].desc)}</span></button>`).join('');
+  const m=openModal({title:'Nieuwe slide — kies een opmaak',body:grid,wide:true,foot:null});
+  grid.onclick=e=>{const c=e.target.closest('[data-type]');if(c){m.close();addSlide(c.dataset.type);}};
+}
+
+/* =====================================================================
+   AFBEELDINGEN
+   ===================================================================== */
+function readAsDataURL(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);});}
+function loadImage(url){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('Afbeelding kon niet worden gelezen'));i.src=url;});}
+function safeName(name,ext){
+  const base=String(name).replace(/\.[^.]+$/,'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()
+    .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,50)||'afbeelding';
+  let candidate=`images/${base}.${ext}`;let n=2;
+  const taken=new Set([...state.knownImages].map(p=>p.toLowerCase()));
+  while(taken.has(candidate.toLowerCase()))candidate=`images/${base}-${n++}.${ext}`;
+  return candidate;
+}
+/* Maakt een gekozen bestand klaar: grote foto's worden verkleind zodat het scherm snel blijft. */
+async function addImageFile(file){
+  if(!file||!file.type.startsWith('image/')){toast('Kies een afbeeldingsbestand (jpg, png, …).','warn');return null;}
+  try{
+    let dataUrl=await readAsDataURL(file);
+    let ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace('jpeg','jpg');
+    const keepAsIs=file.type==='image/gif'||file.type==='image/svg+xml';
+    if(!keepAsIs){
+      const img=await loadImage(dataUrl);
+      const scale=Math.min(1,MAX_IMAGE_SIDE/Math.max(img.naturalWidth,img.naturalHeight));
+      if(scale<1||file.size>RECOMPRESS_ABOVE_BYTES||!['png','jpg','webp'].includes(ext)){
+        const c=document.createElement('canvas');
+        c.width=Math.round(img.naturalWidth*scale);c.height=Math.round(img.naturalHeight*scale);
+        const ctx=c.getContext('2d');ctx.drawImage(img,0,0,c.width,c.height);
+        // Logo's en uitgeknipte spelers houden hun doorzichtige achtergrond (PNG); foto's worden JPG.
+        const transparent=(file.type==='image/png'||file.type==='image/webp')&&hasTransparency(ctx,c.width,c.height);
+        if(transparent){dataUrl=c.toDataURL('image/png');ext='png';}
+        else{dataUrl=c.toDataURL('image/jpeg',0.86);ext='jpg';}
+      }
+    }
+    if(ext==='jpeg')ext='jpg';
+    const path=safeName(file.name,ext);
+    state.pending[path]=dataUrl;
+    state.knownImages.add(path);
+    const kb=Math.round(dataUrl.length*0.75/1024);
+    toast(`${fileName(path)} toegevoegd (${kb>1024?(kb/1024).toFixed(1)+' MB':kb+' kB'}). Wordt geüpload bij Publiceren.`);
+    return path;
+  }catch(err){
+    toast('Afbeelding toevoegen mislukt: '+err.message,'err');
+    return null;
+  }
+}
+function hasTransparency(ctx,w,h){
+  try{
+    const step=Math.max(1,Math.floor(Math.max(w,h)/200));
+    const d=ctx.getImageData(0,0,w,h).data;
+    for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){if(d[(y*w+x)*4+3]<250)return true;}
+  }catch(e){return true;}
+  return false;
+}
+function pickFile(){
+  return new Promise(resolve=>{
+    const input=$('#file-input');input.value='';
+    input.onchange=()=>resolve(input.files[0]||null);
+    input.click();
+  });
+}
+
+async function openImagePicker(current){
+  return new Promise(resolve=>{
+    const body=document.createElement('div');
+    body.innerHTML=`
+      <div class="lib-drop" id="lib-drop">Sleep hier een afbeelding naartoe, of
+        <button class="btn btn-navy btn-sm" id="lib-upload" style="margin-left:.4rem">Bestand kiezen…</button>
+        <div style="font-weight:500;font-size:.78rem;margin-top:.45rem">Grote foto's worden automatisch verkleind. Logo's met een doorzichtige achtergrond blijven doorzichtig.</div>
+      </div>
+      <div class="lib-tools"><input class="input" id="lib-search" placeholder="Zoeken op bestandsnaam…" autocomplete="off"><span id="lib-status" style="color:var(--muted);font-size:.8rem"></span></div>
+      <div class="lib-grid" id="lib-grid"></div>`;
+    let picked=null;
+    const m=openModal({title:'Kies een afbeelding',body,wide:true,foot:null,onClose:()=>resolve(picked)});
+    const grid=body.querySelector('#lib-grid');
+    const draw=()=>{
+      const q=body.querySelector('#lib-search').value.trim().toLowerCase();
+      const all=[...state.knownImages].filter(p=>p!=='images/verfstreep.png'||current===p);
+      all.sort((a,b)=>(state.pending[b]?1:0)-(state.pending[a]?1:0)||a.localeCompare(b));
+      const shown=all.filter(p=>!q||p.toLowerCase().includes(q));
+      grid.innerHTML=shown.length?shown.map(p=>`<button class="lib-item${p===current?' is-current':''}" data-path="${esc(p)}" title="${esc(p)}">
+          <div class="img-thumb"><img src="${esc(resolveImg(p))}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'none',textContent:'Niet gevonden'}))"></div>
+          <div class="img-name">${esc(fileName(p))}${state.pending[p]?'<span class="new">NIEUW</span>':''}</div></button>`).join('')
+        :'<p style="color:var(--muted)">Geen afbeeldingen gevonden.</p>';
+    };
+    draw();
+    if(hasGithub()&&!state.githubImagesLoaded){
+      body.querySelector('#lib-status').innerHTML='<span class="spinner"></span> Afbeeldingen ophalen van GitHub…';
+      loadGithubImages().then(()=>{body.querySelector('#lib-status').textContent='';draw();})
+        .catch(err=>{body.querySelector('#lib-status').textContent='Kon de map images niet ophalen: '+err.message;});
+    }
+    body.querySelector('#lib-search').oninput=draw;
+    grid.onclick=e=>{const b=e.target.closest('[data-path]');if(b){picked=b.dataset.path;m.close();}};
+    const finish=async file=>{const p=await addImageFile(file);if(p){picked=p;m.close();}};
+    body.querySelector('#lib-upload').onclick=async()=>{const f=await pickFile();if(f)finish(f);};
+    const drop=body.querySelector('#lib-drop');
+    m.el.addEventListener('dragover',e=>{if(e.dataTransfer?.types?.includes('Files')){e.preventDefault();drop.classList.add('drag-over');}});
+    m.el.addEventListener('dragleave',e=>{if(!m.el.contains(e.relatedTarget))drop.classList.remove('drag-over');});
+    m.el.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('drag-over');const f=[...(e.dataTransfer.files||[])].find(x=>x.type.startsWith('image/'));if(f)finish(f);});
+  });
+}
+
+/* Plakken van een afbeelding (Ctrl+V) in het geselecteerde afbeeldingsveld */
+document.addEventListener('paste',async e=>{
+  if(modalStack.length)return;
+  const file=[...(e.clipboardData?.files||[])].find(f=>f.type.startsWith('image/'));
+  if(!file)return;
+  const s=selected();const t=TYPES[s?.type];
+  const imgField=t?.fields.find(f=>f.type==='image'&&!s[f.key])||t?.fields.find(f=>f.type==='image');
+  const listField=t?.fields.find(f=>f.type==='images');
+  if(!imgField&&!listField)return;
+  e.preventDefault();
+  const path=await addImageFile(new File([file],file.name&&file.name!=='image.png'?file.name:'geplakt.png',{type:file.type}));
+  if(!path)return;
+  if(imgField)setImageField(imgField.key,path);else addToImageList(listField.key,[path]);
+});
+
+/* =====================================================================
+   GITHUB
+   ===================================================================== */
+function autodetectRepo(){
+  if(cfg.owner&&cfg.repo)return;
+  const m=location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);
+  if(!m)return;
+  const seg=location.pathname.split('/').filter(Boolean);
+  cfg.owner=cfg.owner||m[1];
+  cfg.repo=cfg.repo||(seg.length>1||(seg[0]&&!seg[0].includes('.'))?seg[0]:`${m[1]}.github.io`);
+}
+function repoPath(p){const d=String(cfg.dir||'').replace(/^\/+|\/+$/g,'');return d?`${d}/${p}`:p;}
+function ghError(status,message){
+  if(status===401)return 'Het token is ongeldig of verlopen. Maak een nieuw token aan (zie Instellingen).';
+  if(status===403)return 'Het token mag niet schrijven. Geef het token de rechten “Contents: Read and write” voor deze repository.'+(message?` (${message})`:'');
+  if(status===404)return 'Repository, branch of bestand niet gevonden. Controleer eigenaar, repository en branch — of het token heeft geen toegang tot deze repository.';
+  if(status===409||status===422)return 'GitHub weigerde de wijziging: '+(message||status)+'. Probeer het nog eens.';
+  return `GitHub-fout ${status}${message?': '+message:''}`;
+}
+async function gh(path,{method='GET',body}={}){
+  let r;
+  try{
+    r=await fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}${path}`,{
+      method,cache:'no-store',
+      headers:{'Authorization':`Bearer ${cfg.token}`,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(body?{'Content-Type':'application/json'}:{})},
+      body:body?JSON.stringify(body):undefined
+    });
+  }catch(e){throw Object.assign(new Error('Geen verbinding met GitHub. Controleer de internetverbinding.'),{status:0});}
+  if(!r.ok){let msg='';try{msg=(await r.json()).message;}catch(e){}throw Object.assign(new Error(ghError(r.status,msg)),{status:r.status});}
+  return r.status===204?null:r.json();
+}
+function b64ToUtf8(b64){
+  const bin=atob(String(b64).replace(/\s/g,''));
+  const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
+async function readSlidesFromGithub(){
+  try{
+    const f=await gh(`/contents/${encPath(repoPath('slides.js'))}?ref=${encodeURIComponent(cfg.branch||'main')}`);
+    return{doc:parseSlidesJs(b64ToUtf8(f.content)),sha:f.sha};
+  }catch(e){if(e.status===404)return null;throw e;}
+}
+async function loadGithubImages(){
+  const list=await gh(`/contents/${encPath(repoPath('images'))}?ref=${encodeURIComponent(cfg.branch||'main')}`);
+  if(Array.isArray(list))list.filter(f=>f.type==='file'&&IMAGE_EXT.test(f.name)).forEach(f=>state.knownImages.add('images/'+f.name));
+  state.githubImagesLoaded=true;
+}
+async function testGithub(){
+  const repo=await gh('');
+  const branch=cfg.branch||repo.default_branch;
+  let slidesFound=true;
+  try{await gh(`/contents/${encPath(repoPath('slides.js'))}?ref=${encodeURIComponent(branch)}`);}catch(e){if(e.status===404)slidesFound=false;else throw e;}
+  return{repo,branch,slidesFound,canPush:repo.permissions?repo.permissions.push!==false:true};
+}
+
+/* Eén commit met slides.js en alle nieuwe afbeeldingen (via de Git Data API). */
+async function commitFiles(files,message,onStep){
+  const branch=cfg.branch||'main';
+  onStep('Laatste versie ophalen');
+  const ref=await gh(`/git/ref/heads/${encPath(branch)}`);
+  const baseSha=ref.object.sha;
+  const base=await gh(`/git/commits/${baseSha}`);
+  const tree=[];let slidesBlobSha=null;
+  for(let i=0;i<files.length;i++){
+    const f=files[i];
+    onStep(f.label||`Bestand ${i+1} van ${files.length} uploaden`);
+    const blob=await gh('/git/blobs',{method:'POST',body:{content:f.content,encoding:f.encoding}});
+    if(f.path==='slides.js')slidesBlobSha=blob.sha;
+    tree.push({path:repoPath(f.path),mode:'100644',type:'blob',sha:blob.sha});
+  }
+  onStep('Wijzigingen vastleggen');
+  const newTree=await gh('/git/trees',{method:'POST',body:{base_tree:base.tree.sha,tree}});
+  const commit=await gh('/git/commits',{method:'POST',body:{message,tree:newTree.sha,parents:[baseSha]}});
+  await gh(`/git/refs/heads/${encPath(branch)}`,{method:'PATCH',body:{sha:commit.sha}});
+  return{commit,slidesBlobSha};
+}
+
+/* =====================================================================
+   PUBLICEREN
+   ===================================================================== */
+async function publish(){
+  if(state.busy)return;
+  if(!isDirty()){toast('Alles staat al online. Er is niets nieuws om te publiceren.');return;}
+  if(!hasGithub()){openManualPublish();return;}
+  const problems=slides().filter(s=>s.enabled!==false&&['foto','afbeelding'].includes(s.type)&&!s.image);
+  if(problems.length){
+    const ok=await ask('Slide zonder afbeelding',`${problems.length===1?'Er staat een foto-slide':'Er staan '+problems.length+' foto-slides'} zonder afbeelding aan (${problems.map(slideLabel).join(', ')}). Toch publiceren?`,'Toch publiceren');
+    if(!ok)return;
+  }
+  const body=document.createElement('div');
+  body.innerHTML=`<ul class="progress-list" id="pub-steps"></ul><div id="pub-result"></div>`;
+  const m=openModal({title:'Publiceren',body,foot:`<button class="btn btn-light" data-close disabled>Sluiten</button>`});
+  const closeBtn=m.foot.querySelector('[data-close]');closeBtn.onclick=()=>m.close();
+  const stepsEl=body.querySelector('#pub-steps');
+  let last=null;
+  const step=text=>{
+    if(last)last.querySelector('.pi').textContent='✓';
+    last=document.createElement('li');
+    last.innerHTML=`<span class="pi"><span class="spinner"></span></span><span>${esc(text)}…</span>`;
+    stepsEl.append(last);
+  };
+  state.busy=true;updateChrome();
+  try{
+    step('Controleren of iemand anders intussen heeft gepubliceerd');
+    let remoteSha=null;
+    try{const f=await gh(`/contents/${encPath(repoPath('slides.js'))}?ref=${encodeURIComponent(cfg.branch||'main')}`);remoteSha=f.sha;}
+    catch(e){if(e.status!==404)throw e;}
+    if(remoteSha&&state.publishedSha&&remoteSha!==state.publishedSha){
+      const ok=await ask('Er is intussen iets anders gepubliceerd','Sinds je deze pagina opende heeft iemand anders (of jijzelf in een ander venster) de slides gepubliceerd. Als je doorgaat, wordt die versie overschreven door de jouwe.','Toch overschrijven','danger');
+      if(!ok)throw Object.assign(new Error('Publiceren geannuleerd. Herlaad de pagina om de nieuwste versie te zien.'),{cancelled:true});
+    }
+    const imgs=referencedPending();
+    const files=imgs.map((p,i)=>({path:p,content:state.pending[p].split(',')[1],encoding:'base64',label:`Afbeelding ${i+1} van ${imgs.length} uploaden (${fileName(p)})`}));
+    const docToSave=clone(state.doc);
+    files.push({path:'slides.js',content:serializeDoc(docToSave),encoding:'utf-8',label:'Slides opslaan'});
+    const n=slides().length;
+    const {slidesBlobSha}=await commitFiles(files,`Kantinescherm bijgewerkt via beheerpagina (${n} slides${imgs.length?`, ${imgs.length} nieuwe afbeelding${imgs.length>1?'en':''}`:''})`,step);
+    if(last)last.querySelector('.pi').textContent='✓';
+    state.publishedJson=JSON.stringify(docToSave);
+    state.publishedSha=slidesBlobSha;
+    // De nieuwe afbeeldingen staan pas na ±1 minuut op de website; tot dan blijft het voorbeeld de lokale kopie gebruiken.
+    imgs.forEach(p=>{state.cache[p]=state.pending[p];delete state.pending[p];});
+    store.del(DRAFT_KEY);
+    body.querySelector('#pub-result').innerHTML=`<div class="notice ok"><b>Gepubliceerd!</b> GitHub zet de website nu klaar (meestal binnen 1–2 minuten). Het kantinescherm kijkt iedere minuut of er iets nieuw is en wisselt dan vanzelf — herladen is niet nodig.</div><div id="pub-live"></div>`;
+    toast('Gepubliceerd.');
+    watchLive(docToSave,body.querySelector('#pub-live'));
+  }catch(err){
+    if(last)last.querySelector('.pi').textContent=err.cancelled?'–':'✕';
+    body.querySelector('#pub-result').innerHTML=`<div class="notice ${err.cancelled?'warn':'err'}">${esc(err.message)}</div>${err.cancelled?'':'<p style="font-size:.84rem">Je wijzigingen zijn niet verloren: ze staan als concept in deze browser. Je kunt het opnieuw proberen, of de bestanden downloaden en zelf uploaden.</p><button class="btn btn-light btn-sm" id="pub-manual">Bestanden downloaden…</button>'}`;
+    body.querySelector('#pub-manual')?.addEventListener('click',()=>{m.close();openManualPublish();});
+  }finally{
+    state.busy=false;closeBtn.disabled=false;
+    afterChange({thumbs:[]});
+    renderInspectorKeepScroll();
+  }
+}
+
+/* Na publiceren: kijken wanneer de website de nieuwe slides echt toont. */
+let liveWatch=0;
+function watchLive(doc,el){
+  if(!/^https?:$/.test(location.protocol))return;
+  const target=JSON.stringify(normalizeDoc(doc));
+  const run=++liveWatch;const started=Date.now();
+  const show=html=>{if(el&&el.isConnected)el.innerHTML=html;};
+  show('<div class="notice info"><span class="spinner"></span> Wachten tot de website is bijgewerkt…</div>');
+  const tick=async()=>{
+    if(run!==liveWatch)return;
+    try{
+      const r=await fetch('slides.js?_='+Date.now(),{cache:'no-store'});
+      if(r.ok&&JSON.stringify(normalizeDoc(parseSlidesJs(await r.text())))===target){
+        const secs=Math.round((Date.now()-started)/1000);
+        show(`<div class="notice ok"><b>✓ Staat online</b> (na ${secs} seconden). Het kantinescherm toont de nieuwe versie binnen een minuut, bij de volgende slidewissel.</div>`);
+        toast('De nieuwe slides staan online.');
+        return;
+      }
+    }catch(e){}
+    if(Date.now()-started>10*60*1000){show('<div class="notice warn">De website is na 10 minuten nog niet bijgewerkt. Kijk op GitHub bij het tabblad <b>Actions</b> of “pages build and deployment” gelukt is.</div>');return;}
+    setTimeout(tick,10000);
+  };
+  setTimeout(tick,15000);
+}
+function download(name,url){const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();}
+function downloadSlidesJs(){
+  const url=URL.createObjectURL(new Blob([serializeDoc(state.doc)],{type:'text/javascript'}));
+  download('slides.js',url);setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+function openManualPublish(){
+  const imgs=referencedPending();
+  const m=openModal({title:'Publiceren',body:`
+    <div class="notice info">Deze beheerpagina is nog niet gekoppeld aan GitHub. Met een koppeling publiceer je met één klik — dat is verreweg het makkelijkst.</div>
+    <p><button class="btn btn-navy" id="mp-setup">GitHub koppelen (eenmalig, ±3 minuten)</button></p>
+    <details class="help"><summary>Of: bestanden downloaden en zelf uploaden</summary>
+      <ol class="steps">
+        <li><button class="btn btn-light btn-sm" id="mp-js">slides.js downloaden</button></li>
+        ${imgs.length?`<li><button class="btn btn-light btn-sm" id="mp-img">${imgs.length} nieuwe afbeelding${imgs.length>1?'en':''} downloaden</button><div class="hint" style="font-size:.75rem;color:var(--muted)">${imgs.map(p=>esc(fileName(p))).join(', ')}</div></li>`:''}
+        <li>Ga op github.com naar de repository → <b>Add file → Upload files</b>. Zet <b>slides.js</b> in de hoofdmap${imgs.length?' en de afbeeldingen in de map <b>images</b>':''}. Klik op <b>Commit changes</b>.</li>
+        <li>Klaar? <button class="btn btn-light btn-sm" id="mp-done">Ik heb alles geüpload</button></li>
+      </ol>
+    </details>`,foot:null});
+  m.body.querySelector('#mp-setup').onclick=()=>{m.close();openSettings();};
+  m.body.querySelector('#mp-js').onclick=downloadSlidesJs;
+  m.body.querySelector('#mp-img')?.addEventListener('click',()=>imgs.forEach((p,i)=>setTimeout(()=>download(fileName(p),state.pending[p]),i*400)));
+  m.body.querySelector('#mp-done').onclick=()=>{
+    state.publishedJson=JSON.stringify(state.doc);
+    imgs.forEach(p=>{state.cache[p]=state.pending[p];delete state.pending[p];});
+    store.del(DRAFT_KEY);m.close();afterChange({});renderInspectorKeepScroll();
+    toast('Gemarkeerd als gepubliceerd.');
+  };
+}
+
+/* =====================================================================
+   INSTELLINGEN
+   ===================================================================== */
+function openSettings(){
+  const body=document.createElement('div');
+  body.innerHTML=`
+    <div class="section" style="padding:0 0 1.1rem;border-bottom:1px solid var(--line);margin-bottom:1.1rem">
+      <h3>Slideshow</h3>
+      <div class="field"><label class="lbl" for="set-dur">Standaard speelduur per slide (seconden)</label>
+      <input class="input" id="set-dur" type="number" min="3" max="600" value="${esc(defaultDuration())}" style="max-width:140px">
+      <div class="hint">Per slide kun je dit rechts bij “Weergave” nog aanpassen.</div></div>
+    </div>
+    <div class="section" style="padding:0">
+      <h3>Koppeling met GitHub</h3>
+      <p style="font-size:.84rem;margin-top:0">Hiermee zet <b>Publiceren</b> je wijzigingen direct online. Het token wordt alleen in déze browser bewaard; stel dit dus per computer één keer in.</p>
+      <div class="form-grid">
+        <div class="field"><label class="lbl" for="set-owner">Eigenaar (account of organisatie)</label><input class="input" id="set-owner" value="${esc(cfg.owner)}" placeholder="bijv. mauritsvc" autocomplete="off"></div>
+        <div class="field"><label class="lbl" for="set-repo">Repository</label><input class="input" id="set-repo" value="${esc(cfg.repo)}" placeholder="bijv. peelpush" autocomplete="off"></div>
+        <div class="field"><label class="lbl" for="set-branch">Branch</label><input class="input" id="set-branch" value="${esc(cfg.branch||'main')}" autocomplete="off"></div>
+        <div class="field"><label class="lbl" for="set-dir">Map in de repository (meestal leeg)</label><input class="input" id="set-dir" value="${esc(cfg.dir)}" placeholder="leeg = hoofdmap" autocomplete="off"></div>
+        <div class="field full"><label class="lbl" for="set-token">Persoonlijk toegangstoken</label><input class="input" id="set-token" type="password" value="${esc(cfg.token)}" placeholder="github_pat_…" autocomplete="off"></div>
+      </div>
+      <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap"><button class="btn btn-navy btn-sm" id="set-test">Verbinding testen</button><span id="set-test-result" style="font-size:.82rem"></span></div>
+      <details class="help"><summary>Hoe maak ik een token aan?</summary>
+        <ol class="steps" style="font-size:.84rem">
+          <li>Log in op GitHub met het account dat de repository beheert en open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Settings → Developer settings → Fine-grained tokens → Generate new token</a>.</li>
+          <li>Naam: bijv. <i>Kantinescherm beheer</i>. Kies een vervaldatum (bijv. 1 jaar).</li>
+          <li>Bij <b>Repository access</b>: kies <b>Only select repositories</b> en selecteer de repository van het kantinescherm.</li>
+          <li>Bij <b>Permissions → Repository permissions</b>: zet <b>Contents</b> op <b>Read and write</b>. Meer is niet nodig.</li>
+          <li>Klik op <b>Generate token</b>, kopieer de code (begint met <code>github_pat_</code>) en plak hem hierboven.</li>
+        </ol>
+        <p style="font-size:.8rem;color:var(--muted)">Dit token kan alleen deze ene repository aanpassen. Deel het niet en gebruik het niet op openbare computers. Intrekken kan altijd via dezelfde GitHub-pagina.</p>
+      </details>
+    </div>
+    <div class="section" style="padding:1.1rem 0 0;border-top:1px solid var(--line);margin-top:1.1rem;border-bottom:0">
+      <h3>Overig</h3>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <button class="btn btn-light btn-sm" id="set-download">slides.js downloaden (back-up)</button>
+        <button class="btn btn-light btn-sm" id="set-import">slides.js importeren…</button>
+        <button class="btn btn-danger btn-sm" id="set-discard" ${isDirty()?'':'disabled'}>Niet-gepubliceerde wijzigingen weggooien</button>
+      </div>
+    </div>`;
+  const m=openModal({title:'Instellingen',body,foot:`<button class="btn btn-light" data-r="0">Annuleren</button><button class="btn btn-navy" data-r="1">Opslaan</button>`});
+  const read=()=>({
+    owner:body.querySelector('#set-owner').value.trim(),
+    repo:body.querySelector('#set-repo').value.trim().replace(/\.git$/,''),
+    branch:body.querySelector('#set-branch').value.trim()||'main',
+    dir:body.querySelector('#set-dir').value.trim(),
+    token:body.querySelector('#set-token').value.trim()
+  });
+  body.querySelector('#set-test').onclick=async()=>{
+    const out=body.querySelector('#set-test-result');
+    const saved=cfg;cfg=read();
+    if(!hasGithub()){out.innerHTML='<span style="color:var(--red)">Vul eigenaar, repository en token in.</span>';cfg=saved;return;}
+    out.innerHTML='<span class="spinner"></span> Testen…';
+    try{
+      const r=await testGithub();
+      if(!body.querySelector('#set-branch').value.trim())body.querySelector('#set-branch').value=r.branch;
+      out.innerHTML=`<span style="color:var(--green);font-weight:700">✓ Verbonden met ${esc(r.repo.full_name)}.</span> ${r.slidesFound?'slides.js gevonden.':'slides.js staat nog niet in de repository; die wordt aangemaakt bij de eerste keer publiceren.'}`;
+    }catch(e){out.innerHTML=`<span style="color:var(--red)">${esc(e.message)}</span>`;}
+    finally{cfg=saved;}
+  };
+  body.querySelector('#set-download').onclick=downloadSlidesJs;
+  body.querySelector('#set-import').onclick=()=>{m.close();importSlides();};
+  body.querySelector('#set-discard').onclick=()=>{m.close();discardDraft();};
+  m.foot.onclick=async e=>{
+    const b=e.target.closest('[data-r]');if(!b)return;
+    if(b.dataset.r==='0'){m.close();return;}
+    const dur=Math.round(Number(body.querySelector('#set-dur').value));
+    if(dur>0&&dur!==defaultDuration())change(()=>{state.doc.settings.slideDurationSec=dur;},{discrete:true});
+    const before=JSON.stringify(cfg);
+    cfg=read();
+    store.set(CFG_KEY,cfg);
+    m.close();
+    renderInspectorKeepScroll();updateChrome();
+    if(JSON.stringify(cfg)!==before&&hasGithub()){
+      state.githubImagesLoaded=false;
+      loadGithubImages().catch(()=>{});
+      try{const r=await readSlidesFromGithub();if(r){state.publishedSha=r.sha;}}catch(err){toast(err.message,'err',8000);}
+      toast('Instellingen opgeslagen. Publiceren gaat nu rechtstreeks naar GitHub.');
+    }else toast('Instellingen opgeslagen.');
+  };
+}
+function importSlides(){
+  const input=$('#import-input');input.value='';
+  input.onchange=async()=>{
+    const f=input.files[0];if(!f)return;
+    try{
+      const doc=normalizeDoc(parseSlidesJs(await f.text()));
+      if(!doc.slides.length)throw new Error('Geen slides gevonden in dit bestand.');
+      change(()=>{state.doc=doc;},{discrete:true,thumbs:'all'});
+      state.selectedId=slides()[0].id;
+      collectKnownImages();
+      afterChange({thumbs:'all',inspector:true});
+      toast(`${doc.slides.length} slides geïmporteerd. Publiceer om ze op het scherm te zetten.`);
+    }catch(e){toast('Importeren mislukt: '+e.message,'err',7000);}
+  };
+  input.click();
+}
+
+init();
+</script>
+</body>
+</html>
