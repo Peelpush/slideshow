@@ -2,7 +2,7 @@
    VC PEELPUSH KANTINESCHERM — INHOUD VAN DE SLIDES
    Dit bestand wordt normaal automatisch geschreven door admin.html.
    Handmatig aanpassen mag, maar houd de opbouw (geldige JSON) intact.
-   Laatst bijgewerkt: 04-12-2026 13:06 (sponsorpresentatie toegevoegd)
+   Laatst bijgewerkt: 4-12-2026, 14:42:11
    ===================================================================== */
 window.PEELPUSH_SLIDES = {
   "version": 1,
@@ -20,21 +20,9 @@ window.PEELPUSH_SLIDES = {
       "strokes": true
     },
     {
-      "id": "pp-partners",
-      "type": "mededeling",
-      "enabled": true,
-      "duration": 15,
-      "eyebrow": "ONZE PARTNERS",
-      "title": "Wij kopen bij\nonze partners",
-      "text": "",
-      "highlight": "U TOCH OOK?",
-      "image": ""
-    },
-    {
       "id": "pp-rabobank",
       "type": "sponsor",
       "enabled": true,
-      "duration": 10,
       "label": "",
       "logo": "images/sponsor-rabobank.png",
       "card": true,
@@ -42,15 +30,49 @@ window.PEELPUSH_SLIDES = {
       "text": ""
     },
     {
+      "id": "pp-partners",
+      "type": "mededeling",
+      "enabled": true,
+      "eyebrow": "",
+      "title": "Wij kopen bij\nonze partners",
+      "text": "",
+      "highlight": "U TOCH OOK?",
+      "image": "",
+      "elements": [
+        {
+          "id": "e-mx90nufyu2lw",
+          "kind": "image",
+          "x": -10.8,
+          "y": 54.9,
+          "w": 30,
+          "src": "images/verfstreep-2.png",
+          "frame": false,
+          "rounded": false,
+          "shadow": true
+        }
+      ]
+    },
+    {
       "id": "pp-daphne",
       "type": "speler",
       "enabled": true,
-      "duration": 12,
       "eyebrow": "PEELPUSH · WAAR HELDEN SAMENKOMEN",
       "title": "Daphne\nVerstappen",
       "subtitle": "Dames 6",
       "text": "",
-      "image": "images/held-daphne-verstappen.png"
+      "image": "images/held-daphne-verstappen.png",
+      "parts": {
+        "photo": {
+          "x": -7.4,
+          "y": 0.3,
+          "s": 1
+        },
+        "copy": {
+          "x": 3,
+          "y": 0,
+          "s": 1.3
+        }
+      }
     },
     {
       "id": "s-sneeuwbal",
@@ -61,13 +83,20 @@ window.PEELPUSH_SLIDES = {
       "text": "Wie pakt de eerste plaats?",
       "details": "WO 30 DEC\n18:00\nDE KÖRREF",
       "note": "Meld je aan voor 15 december!",
-      "image": "images/event-poster.jpeg"
+      "image": "images/event-poster.jpeg",
+      "parts": {
+        "copy": {
+          "x": 0.5,
+          "y": 0,
+          "s": 1.2
+        }
+      },
+      "until": "2026-12-30"
     },
     {
       "id": "pp-peel-en-maas",
       "type": "sponsor",
       "enabled": true,
-      "duration": 10,
       "label": "",
       "logo": "images/sponsor-gemeente-peel-en-maas.png",
       "card": true,
@@ -78,23 +107,35 @@ window.PEELPUSH_SLIDES = {
       "id": "pp-webshop",
       "type": "mededeling",
       "enabled": true,
-      "duration": 15,
-      "eyebrow": "WEBSHOP",
+      "eyebrow": "",
       "title": "Kleding kopen\nvan Peelpush?",
-      "text": "Ga naar www.peelpush.nl en klik onderaan de pagina op de banner Webshop.",
+      "text": "Bezoek onze webshop!",
       "highlight": "WWW.PEELPUSH.NL",
-      "image": ""
+      "image": "",
+      "parts": {
+        "copy": {
+          "x": 0,
+          "y": 0,
+          "s": 1.2
+        }
+      }
     },
     {
       "id": "pp-henny",
       "type": "speler",
       "enabled": true,
-      "duration": 12,
       "eyebrow": "PEELPUSH · WAAR HELDEN SAMENKOMEN",
       "title": "Henny\nDriessen",
       "subtitle": "Oud-voorzitter & Sponsorcommissie",
       "text": "",
-      "image": "images/held-henny-driessen.png"
+      "image": "images/held-henny-driessen.png",
+      "parts": {
+        "copy": {
+          "x": 3,
+          "y": 0,
+          "s": 1.3
+        }
+      }
     },
     {
       "id": "s-foto-h1",
@@ -108,10 +149,9 @@ window.PEELPUSH_SLIDES = {
       "id": "pp-hangtafel",
       "type": "sponsor",
       "enabled": true,
-      "duration": 10,
       "label": "",
       "logo": "images/sponsor-dn-hangtafel.jpg",
-      "card": true,
+      "card": false,
       "title": "PREMIUM BUSINESSPARTNER",
       "text": ""
     },
@@ -119,7 +159,6 @@ window.PEELPUSH_SLIDES = {
       "id": "pp-negen",
       "type": "sponsor",
       "enabled": true,
-      "duration": 10,
       "label": "",
       "logo": "images/sponsor-negen.png",
       "card": true,
@@ -130,12 +169,18 @@ window.PEELPUSH_SLIDES = {
       "id": "pp-sportbh",
       "type": "sponsor",
       "enabled": true,
-      "duration": 10,
       "label": "",
       "logo": "images/sponsor-sportbh-anita.jpg",
       "card": false,
       "title": "EREDIVISIE VOLLEYBAL VROUWEN",
-      "text": ""
+      "text": "",
+      "parts": {
+        "logo": {
+          "x": 0,
+          "y": 0,
+          "s": 1.1
+        }
+      }
     },
     {
       "id": "s-speler",
@@ -168,7 +213,7 @@ window.PEELPUSH_SLIDES = {
       "id": "pp-jumbo-bijbaan",
       "type": "afbeelding",
       "enabled": true,
-      "duration": 15,
+      "duration": 12,
       "image": "images/jumbo-phicoop-bijbaan.jpg",
       "fit": "contain",
       "caption": ""
@@ -177,7 +222,6 @@ window.PEELPUSH_SLIDES = {
       "id": "pp-provincie-limburg",
       "type": "sponsor",
       "enabled": true,
-      "duration": 10,
       "label": "",
       "logo": "images/sponsor-provincie-limburg.jpg",
       "card": true,
@@ -197,7 +241,6 @@ window.PEELPUSH_SLIDES = {
       "id": "pp-heere-van-meijel",
       "type": "sponsor",
       "enabled": true,
-      "duration": 10,
       "label": "",
       "logo": "images/sponsor-de-heere-van-meijel.png",
       "card": false,
@@ -208,21 +251,31 @@ window.PEELPUSH_SLIDES = {
       "id": "pp-pleun",
       "type": "speler",
       "enabled": true,
-      "duration": 12,
       "eyebrow": "PEELPUSH · WAAR HELDEN SAMENKOMEN",
       "title": "Pleun\nde Leeuw",
       "subtitle": "Meisjes A1 & ballenmeisje",
       "text": "",
-      "image": "images/held-pleun-de-leeuw.png"
+      "image": "images/held-pleun-de-leeuw.png",
+      "parts": {
+        "photo": {
+          "x": -4.6,
+          "y": 0,
+          "s": 1
+        },
+        "copy": {
+          "x": 3,
+          "y": 0,
+          "s": 1.3
+        }
+      }
     },
     {
       "id": "pp-sponsorkliks",
       "type": "logowand",
       "enabled": true,
-      "duration": 15,
-      "eyebrow": "SPONSORKLIKS",
-      "title": "Steun de club\nvia Sponsorkliks",
-      "text": "Doe je internetbestelling via Sponsorkliks en steun zo onze club. Vele bedrijven doen mee, zoals:",
+      "eyebrow": "",
+      "title": "Steun ons met sponsorkliks",
+      "text": "Door je bestelling via Sponsorkliks te doen steun je onze club. Veel bedrijven doen mee!",
       "logos": [
         "images/sponsorkliks-bol.jpg",
         "images/sponsorkliks-coolblue.png",
@@ -232,7 +285,14 @@ window.PEELPUSH_SLIDES = {
         "images/sponsorkliks-anwb.jpg",
         "images/sponsorkliks-albelli.jpg",
         "images/sponsorkliks-thuisbezorgd.jpg"
-      ]
+      ],
+      "parts": {
+        "head": {
+          "x": 0,
+          "y": 0,
+          "s": 1.15
+        }
+      }
     },
     {
       "id": "s-foto-d1",
@@ -246,7 +306,6 @@ window.PEELPUSH_SLIDES = {
       "id": "pp-summa",
       "type": "sponsor",
       "enabled": true,
-      "duration": 10,
       "label": "",
       "logo": "images/sponsor-summa.png",
       "card": true,
@@ -257,7 +316,6 @@ window.PEELPUSH_SLIDES = {
       "id": "pp-inova",
       "type": "sponsor",
       "enabled": true,
-      "duration": 10,
       "label": "",
       "logo": "images/sponsor-inova.jpg",
       "card": true,
@@ -268,14 +326,20 @@ window.PEELPUSH_SLIDES = {
       "id": "pp-held-worden",
       "type": "cta",
       "enabled": true,
-      "duration": 15,
-      "eyebrow": "SPONSORING",
-      "title": "Held worden\nvan Peelpush?",
+      "eyebrow": "",
+      "title": "Word jij ook een peelpush held?",
       "text": "Spreek een van ons aan of stuur een mail naar sponsor@peelpush.nl.",
       "points": "",
-      "button": "SPONSOR@PEELPUSH.NL",
+      "button": "",
       "qr": "sponsor@peelpush.nl",
-      "qrLabel": "Scan om een mail te sturen"
+      "qrLabel": "Scan om een mail te sturen",
+      "parts": {
+        "content": {
+          "x": 0,
+          "y": 0,
+          "s": 1.3
+        }
+      }
     },
     {
       "id": "s-dikkemik",
@@ -284,14 +348,20 @@ window.PEELPUSH_SLIDES = {
       "logo": "images/dikkemik_logo.png",
       "small": "JARIG?",
       "title": "Vier je verjaardag\nbij Dikke Mik!",
-      "badge": "20% KORTING",
-      "text": ""
+      "badge": "20% LEDENKORTING",
+      "text": "",
+      "parts": {
+        "card": {
+          "x": 0,
+          "y": 0,
+          "s": 1.1
+        }
+      }
     },
     {
       "id": "pp-nieuwe-held",
       "type": "speler",
       "enabled": true,
-      "duration": 12,
       "eyebrow": "PEELPUSH · WAAR HELDEN SAMENKOMEN",
       "title": "Word jij onze\nnieuwe held?",
       "subtitle": "",
@@ -302,7 +372,6 @@ window.PEELPUSH_SLIDES = {
       "id": "pp-salaris-point",
       "type": "sponsor",
       "enabled": true,
-      "duration": 10,
       "label": "",
       "logo": "images/sponsor-salaris-point.png",
       "card": true,
@@ -313,7 +382,6 @@ window.PEELPUSH_SLIDES = {
       "id": "pp-xavi",
       "type": "sponsor",
       "enabled": true,
-      "duration": 10,
       "label": "",
       "logo": "images/sponsor-xavi-sport.png",
       "card": true,
@@ -332,7 +400,6 @@ window.PEELPUSH_SLIDES = {
       "id": "pp-alterna",
       "type": "sponsor",
       "enabled": true,
-      "duration": 10,
       "label": "",
       "logo": "images/sponsor-alterna.jpg",
       "card": true,
@@ -343,7 +410,6 @@ window.PEELPUSH_SLIDES = {
       "id": "pp-gala",
       "type": "sponsor",
       "enabled": true,
-      "duration": 10,
       "label": "",
       "logo": "images/sponsor-gala.png",
       "card": true,
@@ -354,12 +420,23 @@ window.PEELPUSH_SLIDES = {
       "id": "pp-jans",
       "type": "speler",
       "enabled": true,
-      "duration": 12,
       "eyebrow": "PEELPUSH · WAAR HELDEN SAMENKOMEN",
       "title": "Jans\nvan der Heijden",
       "subtitle": "Dames 4 & Nijntje-gym",
       "text": "",
-      "image": "images/held-jans-van-der-heijden.png"
+      "image": "images/held-jans-van-der-heijden.png",
+      "parts": {
+        "photo": {
+          "x": -6.5,
+          "y": 0.2,
+          "s": 1
+        },
+        "copy": {
+          "x": 3,
+          "y": 0,
+          "s": 1.2
+        }
+      }
     },
     {
       "id": "s-pubquiz",
@@ -370,15 +447,22 @@ window.PEELPUSH_SLIDES = {
       "text": "Wie pakt de eerste plaats?",
       "details": "VR 8 JAN\n21:00\nDE KÖRREF",
       "note": "",
-      "image": "images/2027.jpeg"
+      "image": "images/2027.jpeg",
+      "parts": {
+        "copy": {
+          "x": 3,
+          "y": 0,
+          "s": 1.3
+        }
+      },
+      "until": "2027-01-08"
     },
     {
       "id": "pp-peelgeluk",
       "type": "mededeling",
       "enabled": true,
-      "duration": 15,
-      "eyebrow": "PEELGELUK",
-      "title": "Sporten in Meijel,\ndat is Peelgeluk!",
+      "eyebrow": "",
+      "title": "Sporten in Meijel,\n\ndat is Peelgeluk!",
       "text": "",
       "highlight": "",
       "image": "images/peelgeluk-logo.png"
@@ -398,13 +482,24 @@ window.PEELPUSH_SLIDES = {
       "id": "pp-programma-d1",
       "type": "mededeling",
       "enabled": true,
-      "duration": 15,
       "eyebrow": "EREDIVISIE",
       "title": "Wedstrijd-\nprogramma\nDames 1",
       "text": "Kom Dames 1 aanmoedigen!",
       "highlight": "",
       "image": "images/wedstrijdprogramma-dames-1.jpg",
-      "until": "2027-01-10"
+      "until": "2027-01-10",
+      "parts": {
+        "copy": {
+          "x": 0,
+          "y": 0,
+          "s": 1.1
+        },
+        "image": {
+          "x": -5,
+          "y": 0,
+          "s": 1.15
+        }
+      }
     },
     {
       "id": "s-foto-h3",
@@ -418,7 +513,6 @@ window.PEELPUSH_SLIDES = {
       "id": "pp-fysio",
       "type": "sponsor",
       "enabled": true,
-      "duration": 10,
       "label": "",
       "logo": "images/sponsor-fysio-en-sport.jpg",
       "card": true,
@@ -429,7 +523,6 @@ window.PEELPUSH_SLIDES = {
       "id": "pp-mizuno",
       "type": "sponsor",
       "enabled": true,
-      "duration": 10,
       "label": "",
       "logo": "images/sponsor-mizuno-sport2000-panningen.jpg",
       "card": true,
@@ -440,9 +533,8 @@ window.PEELPUSH_SLIDES = {
       "id": "pp-dames1-sponsoren",
       "type": "logowand",
       "enabled": true,
-      "duration": 15,
-      "eyebrow": "PERSOONLIJKE PARTNERS",
-      "title": "Dames 1 bedankt haar\npersoonlijke sponsoren",
+      "eyebrow": "",
+      "title": "Dames 1 bedankt haar\npersoonlijke sponsoren!",
       "text": "",
       "logos": [
         "images/d1-flm-food-group.jpg",
@@ -466,7 +558,7 @@ window.PEELPUSH_SLIDES = {
       "id": "s-vrijwilliger",
       "type": "cta",
       "enabled": true,
-      "eyebrow": "DOE MEE",
+      "eyebrow": "Je eigen steentje bijdragen?",
       "title": "Word vrijwilliger!",
       "text": "Peelpush kan niet zonder enthousiaste vrijwilligers. Help mee en maak samen met ons de club sterker.",
       "points": "Communicatie\nSponsoring\nFoto & video\nOrganisatie",
@@ -478,9 +570,8 @@ window.PEELPUSH_SLIDES = {
       "id": "pp-bbq",
       "type": "mededeling",
       "enabled": true,
-      "duration": 15,
-      "eyebrow": "A-Z BARBECUE SERVICE",
-      "title": "Tijd voor een\nfeestje? BBQ!",
+      "eyebrow": "",
+      "title": "A-Z BARBECUE SERVICE",
       "text": "Bestel je BBQ-menu bij A-Z Barbecue Service met onze clubcode. Jij krijgt 5% korting én er gaat een bijdrage naar Peelpush. Win-win!",
       "highlight": "CLUBCODE: PEELPUSH",
       "image": "images/bbq-a-z-barbecue.jpg"
@@ -489,7 +580,6 @@ window.PEELPUSH_SLIDES = {
       "id": "pp-kanters",
       "type": "sponsor",
       "enabled": true,
-      "duration": 10,
       "label": "",
       "logo": "images/sponsor-kanters.jpg",
       "card": true,
@@ -500,7 +590,6 @@ window.PEELPUSH_SLIDES = {
       "id": "pp-helden-1",
       "type": "logowand",
       "enabled": true,
-      "duration": 15,
       "eyebrow": "",
       "title": "Helden van Peelpush",
       "text": "",
@@ -519,13 +608,24 @@ window.PEELPUSH_SLIDES = {
       "instagram": "@VC Peelpush",
       "facebook": "@Peelpush Volleybalvereniging",
       "website": "",
-      "text": ""
+      "text": "",
+      "parts": {
+        "grid": {
+          "x": 0,
+          "y": 0,
+          "s": 1.6
+        },
+        "title": {
+          "x": 0,
+          "y": -12.7,
+          "s": 1.4
+        }
+      }
     },
     {
       "id": "pp-helden-2",
       "type": "logowand",
       "enabled": true,
-      "duration": 15,
       "eyebrow": "",
       "title": "Helden van Peelpush",
       "text": "",
@@ -540,18 +640,28 @@ window.PEELPUSH_SLIDES = {
       "id": "pp-martha",
       "type": "speler",
       "enabled": true,
-      "duration": 12,
       "eyebrow": "PEELPUSH · WAAR HELDEN SAMENKOMEN",
       "title": "Martha\nvan Oosteren",
       "subtitle": "Activiteitencommissie",
       "text": "",
-      "image": "images/held-martha-van-oosteren.png"
+      "image": "images/held-martha-van-oosteren.png",
+      "parts": {
+        "photo": {
+          "x": -2,
+          "y": 0,
+          "s": 1
+        },
+        "copy": {
+          "x": 3,
+          "y": 0,
+          "s": 1.2
+        }
+      }
     },
     {
       "id": "pp-helden-3",
       "type": "logowand",
       "enabled": true,
-      "duration": 15,
       "eyebrow": "",
       "title": "Helden van Peelpush",
       "text": "",
@@ -574,7 +684,6 @@ window.PEELPUSH_SLIDES = {
       "id": "pp-helden-4",
       "type": "logowand",
       "enabled": true,
-      "duration": 15,
       "eyebrow": "",
       "title": "Helden van Peelpush",
       "text": "",
@@ -612,23 +721,35 @@ window.PEELPUSH_SLIDES = {
       "id": "pp-nijntje",
       "type": "mededeling",
       "enabled": true,
-      "duration": 15,
-      "eyebrow": "NIJNTJE BEWEEGDIPLOMA",
+      "eyebrow": "",
       "title": "Nijntje\nbeweegdiploma\nhalen?",
       "text": "Bewegen voor kinderen van 2 t/m 5 jaar.",
       "highlight": "MEER INFO: PEELPUSH.NL",
-      "image": "images/nijntje-beweegdiploma.png"
+      "image": "images/nijntje-beweegdiploma.png",
+      "parts": {
+        "image": {
+          "x": -4,
+          "y": 0,
+          "s": 1.2
+        }
+      }
     },
     {
       "id": "pp-sociale-verbinding",
       "type": "mededeling",
       "enabled": true,
-      "duration": 15,
       "eyebrow": "ONZE CLUB",
       "title": "Sociale\nverbinding",
       "text": "Topsport · Talentontwikkeling · Breedtesport",
       "highlight": "",
-      "image": "images/sociale-verbinding.png"
+      "image": "images/sociale-verbinding.png",
+      "parts": {
+        "copy": {
+          "x": 0,
+          "y": 0,
+          "s": 1.05
+        }
+      }
     }
   ]
 };
