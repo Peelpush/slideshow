@@ -215,6 +215,20 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--navy)
 @media(min-width:901px){.slide-player .player-photo{align-self:flex-end;margin-bottom:-6vh}}
 /* SOCIAL: website als derde kanaal */
 .website{background:var(--gold);color:var(--navy-deep);font-size:clamp(1.4rem,2.4vw,2.4rem)}
+/* VRIJE ELEMENTEN (tekstvakken en afbeeldingen die je in de beheerpagina zelf plaatst) */
+.free-layer{position:absolute;inset:0;z-index:20;pointer-events:none}
+.free-el{position:absolute;box-sizing:border-box}
+.free-text{font-family:var(--font);line-height:1.12;white-space:pre-wrap;overflow-wrap:break-word;letter-spacing:-.01em}
+.free-text.shadowed{text-shadow:0 .16vw .9vw rgba(0,0,0,.38)}
+.free-text.has-bg{padding:.35em .65em;border-radius:.3em;box-shadow:0 1.2vw 3vw rgba(0,0,0,.3)}
+.free-image img{display:block;width:100%;height:auto}
+.free-image.rounded{border-radius:1.2vw;overflow:hidden}
+.free-image.framed{border:.16vw solid var(--gold);border-radius:1.2vw;overflow:hidden}
+.free-image.shadow{filter:drop-shadow(0 1.1vw 1.6vw rgba(0,0,0,.45))}
+.free-image .img-placeholder{min-width:0;min-height:12vh;width:100%}
+/* LEGE SLIDE */
+.slide-free .s1{top:-6vh;left:-10vw;width:34vw}
+.slide-free .s2{bottom:-8vh;right:-12vw;width:38vw;transform:scaleX(-1) rotate(180deg);opacity:.6}
 /* Meerdere regels tekst behouden hun regeleinden */
 .event-copy p,.player-bio,.dm-card p,.cta-content p,.small-note{white-space:pre-line}
 /* Lege toestand / foutmelding */
@@ -298,28 +312,28 @@ welkom:s=>`
 <section class="slide slide-welcome">
 ${s.strokes!==false?'<img class="stroke s1" src="images/verfstreep.png" alt=""><img class="stroke s2" src="images/verfstreep.png" alt="">':''}
 <div class="welcome-content">
-${has(s.logo)?`<img class="welcome-logo" src="${src(s.logo)}" alt="VC Peelpush">`:''}
-<h1 class="title welcome-title">${ml(s.title)}</h1>
+${has(s.logo)?`<img class="welcome-logo" data-part="logo" src="${src(s.logo)}" alt="VC Peelpush">`:''}
+<h1 class="title welcome-title" data-part="title">${ml(s.title)}</h1>
 </div>
-${has(s.image)?`<img class="hero-player" src="${src(s.image)}" alt="">`:''}
+${has(s.image)?`<img class="hero-player" data-part="image" src="${src(s.image)}" alt="">`:''}
 </section>`,
 
 evenement:s=>`
 <section class="slide slide-event">
-<div class="event-copy">
+<div class="event-copy" data-part="copy">
 ${has(s.eyebrow)?`<div class="eyebrow">${esc(s.eyebrow)}</div>`:''}
 <h2 class="title">${ml(s.title)}</h2>
 ${has(s.text)?`<p>${esc(s.text)}</p>`:''}
 ${lines(s.details).length?`<div class="event-details">${lines(s.details).map(d=>`<strong>${esc(d)}</strong>`).join('')}</div>`:''}
 ${has(s.note)?`<div class="event-note">${esc(s.note)}</div>`:''}
 </div>
-${has(s.image)?`<div class="event-poster"><img src="${src(s.image)}" alt=""></div>`:placeholder('event-poster','Kies een poster')}
+${has(s.image)?`<div class="event-poster" data-part="poster"><img src="${src(s.image)}" alt=""></div>`:placeholder('event-poster','Kies een poster')}
 </section>`,
 
 foto:s=>`
 <section class="slide slide-photos">
-${has(s.title)?`<h2 class="title photos-title">${ml(s.title)}</h2>`:''}
-<div class="photo-grid">
+${has(s.title)?`<h2 class="title photos-title" data-part="title">${ml(s.title)}</h2>`:''}
+<div class="photo-grid" data-part="photo">
 ${has(s.image)
 ?`<div class="photo-card"><img src="${src(s.image)}" alt="Actiefoto">${has(s.caption)?`<div class="photo-label">${esc(s.caption)}</div>`:''}</div>`
 :placeholder('photo-card','Kies een foto')}
@@ -328,13 +342,13 @@ ${has(s.image)
 
 speler:s=>`
 <section class="slide slide-player">
-<div class="player-copy">
+<div class="player-copy" data-part="copy">
 ${has(s.eyebrow)?`<div class="eyebrow">${esc(s.eyebrow)}</div>`:''}
 <h2 class="title">${ml(s.title)}</h2>
 ${has(s.subtitle)?`<div class="player-name">${esc(s.subtitle)}</div>`:''}
 ${has(s.text)?`<p class="player-bio">${esc(s.text)}</p>`:''}
 </div>
-${has(s.image)?`<img class="player-photo" src="${src(s.image)}" alt="">`:placeholder('player-photo','Kies een foto (bij voorkeur zonder achtergrond)')}
+${has(s.image)?`<img class="player-photo" data-part="photo" src="${src(s.image)}" alt="">`:placeholder('player-photo','Kies een foto (bij voorkeur zonder achtergrond)')}
 </section>`,
 
 'uitslagen-dames':s=>`
@@ -366,17 +380,17 @@ ${has(s.image)?`<img class="player-photo" src="${src(s.image)}" alt="">`:placeho
 
 sponsor:s=>`
 <section class="slide slide-sponsor">
-${has(s.label)?`<div class="sponsor-label">${esc(s.label)}</div>`:''}
+${has(s.label)?`<div class="sponsor-label" data-part="label">${esc(s.label)}</div>`:''}
 ${!has(s.logo)?placeholder('sponsor-logo','Kies een sponsorlogo')
-:s.card?`<div class="sponsor-card"><img class="sponsor-logo" src="${src(s.logo)}" alt=""></div>`
-:`<img class="sponsor-logo" src="${src(s.logo)}" alt="">`}
-${has(s.title)?`<h2 class="title sponsor-title">${ml(s.title)}</h2>`:''}
+:s.card?`<div class="sponsor-card" data-part="logo"><img class="sponsor-logo" src="${src(s.logo)}" alt=""></div>`
+:`<img class="sponsor-logo" data-part="logo" src="${src(s.logo)}" alt="">`}
+${has(s.title)?`<h2 class="title sponsor-title" data-part="title">${ml(s.title)}</h2>`:''}
 ${has(s.text)?`<div class="small-note">${esc(s.text)}</div>`:''}
 </section>`,
 
 actie:s=>`
 <section class="slide slide-dikkemik">
-<div class="dm-card">
+<div class="dm-card" data-part="card">
 ${has(s.logo)?`<img class="dm-logo" src="${src(s.logo)}" alt="">`:''}
 ${has(s.small)?`<div class="dm-small">${esc(s.small)}</div>`:''}
 <h2 class="title">${ml(s.title)}</h2>
@@ -390,7 +404,7 @@ const qr=String(s.qr||'').trim();
 const qrData=!qr?'':/^[^@\s:]+@[^@\s]+$/.test(qr)?'mailto:'+qr:qr;
 return `
 <section class="slide slide-cta">
-<div class="cta-content">
+<div class="cta-content" data-part="content">
 ${has(s.eyebrow)?`<div class="eyebrow">${esc(s.eyebrow)}</div>`:''}
 <h2 class="title">${ml(s.title)}</h2>
 ${has(s.text)?`<p>${esc(s.text)}</p>`:''}
@@ -404,8 +418,8 @@ ${qrData?`<div class="qr-wrap"><img class="qr-code" src="https://api.qrserver.co
 
 social:s=>`
 <section class="slide slide-social">
-<h2 class="title social-title">${ml(s.title)}</h2>
-<div class="social-grid">
+<h2 class="title social-title" data-part="title">${ml(s.title)}</h2>
+<div class="social-grid" data-part="grid">
 ${has(s.instagram)?`<div class="social-item"><div class="social-icon instagram">◎</div><span>Instagram</span><div class="social-handle">${esc(s.instagram)}</div></div>`:''}
 ${has(s.facebook)?`<div class="social-item"><div class="social-icon facebook">f</div><span>Facebook</span><div class="social-handle">${esc(s.facebook)}</div></div>`:''}
 ${has(s.website)?`<div class="social-item"><div class="social-icon website">www</div><span>Website</span><div class="social-handle">${esc(s.website)}</div></div>`:''}
@@ -416,13 +430,13 @@ ${has(s.text)?`<div class="small-note">${esc(s.text)}</div>`:''}
 mededeling:s=>`
 <section class="slide slide-notice${has(s.image)?'':' no-image'}">
 ${has(s.image)?'':'<img class="stroke s1" src="images/verfstreep.png" alt="">'}
-<div class="notice-copy">
+<div class="notice-copy" data-part="copy">
 ${has(s.eyebrow)?`<div class="eyebrow">${esc(s.eyebrow)}</div>`:''}
 <h2 class="title">${ml(s.title)}</h2>
 ${has(s.text)?`<p>${ml(s.text)}</p>`:''}
 ${has(s.highlight)?`<div class="notice-highlight">${esc(s.highlight)}</div>`:''}
 </div>
-${has(s.image)?`<div class="notice-image"><img src="${src(s.image)}" alt=""></div>`:''}
+${has(s.image)?`<div class="notice-image" data-part="image"><img src="${src(s.image)}" alt=""></div>`:''}
 </section>`,
 
 logowand:s=>{
@@ -433,27 +447,71 @@ const rows=Math.ceil(n/cols);
 const logoH=`min(19vh,calc((54vh - ${(rows-1)*3}vh) / ${rows}))`;
 return `
 <section class="slide slide-logowall">
-<div class="logowall-head">
+<div class="logowall-head" data-part="head">
 ${has(s.eyebrow)?`<div class="eyebrow">${esc(s.eyebrow)}</div>`:''}
 ${has(s.title)?`<h2 class="title">${ml(s.title)}</h2>`:''}
 ${has(s.text)?`<p>${ml(s.text)}</p>`:''}
 </div>
 ${logos.length
-?`<div class="logo-card" style="grid-template-columns:repeat(${cols},minmax(0,1fr));--logo-h:${logoH}">${logos.map(l=>`<img src="${src(l)}" alt="">`).join('')}</div>`
+?`<div class="logo-card" data-part="card" style="grid-template-columns:repeat(${cols},minmax(0,1fr));--logo-h:${logoH}">${logos.map(l=>`<img src="${src(l)}" alt="">`).join('')}</div>`
 :IS_PREVIEW?`<div class="logo-card" style="grid-template-columns:1fr">${placeholder('','Voeg logo\'s toe')}</div>`:''}
 </section>`;},
 
+vrij:s=>`
+<section class="slide slide-free">
+${s.strokes?'<img class="stroke s1" src="images/verfstreep.png" alt=""><img class="stroke s2" src="images/verfstreep.png" alt="">':''}
+</section>`,
+
 afbeelding:s=>`
 <section class="slide slide-image${s.fit==='cover'?' fit-cover':''}">
-${has(s.image)?`<img class="full-image" src="${src(s.image)}" alt="">`:placeholder('full-image','Kies een afbeelding (liefst 1920 × 1080)')}
+${has(s.image)?`<img class="full-image" data-part="image" src="${src(s.image)}" alt="">`:placeholder('full-image','Kies een afbeelding (liefst 1920 × 1080)')}
 ${has(s.caption)?`<div class="image-caption">${esc(s.caption)}</div>`:''}
 </section>`
 };
 
+const FREE_COLORS={gold:'var(--gold)',white:'#fff',muted:'rgba(255,255,255,.74)',navy:'var(--navy-deep)'};
+const FREE_BGS={gold:'var(--gold)',navy:'rgba(0,26,48,.88)',white:'#fff'};
+function num(v,d){const n=Number(v);return Number.isFinite(n)?n:d;}
+function renderFreeElement(el){
+if(!el||!el.id)return'';
+const pos=`left:${num(el.x,10)}%;top:${num(el.y,10)}%;width:${Math.max(1,num(el.w,30))}%;`;
+if(el.kind==='image'){
+const cls=['free-el','free-image',el.frame?'framed':'',el.rounded?'rounded':'',el.shadow?'shadow':''].join(' ');
+return `<div class="${cls}" data-el="${esc(el.id)}" style="${pos}">${has(el.src)?`<img src="${src(el.src)}" alt="">`:placeholder('','Kies een afbeelding')}</div>`;
+}
+const bg=FREE_BGS[el.bg]||'';
+const style=pos
++`font-size:${num(el.size,64)/19.2}vw;`
++`color:${FREE_COLORS[el.color]||'#fff'};`
++`font-weight:${num(el.weight,800)};`
++`text-align:${['left','center','right'].includes(el.align)?el.align:'left'};`
++(el.upper?'text-transform:uppercase;':'')
++(bg?`background:${bg};`:'');
+return `<div class="free-el free-text${bg?' has-bg':' shadowed'}" data-el="${esc(el.id)}" style="${style}">${esc(String(el.text??''))}</div>`;
+}
+/* Onderdelen van de opmaak (foto, tekstblok, logo…) die in de beheerpagina zijn versleept of geschaald. */
+function partStyle(el,p){
+const x=num(p?.x,0),y=num(p?.y,0),sc=num(p?.s,1);
+el.style.translate=(x||y)?`${x}vw ${y}vh`:'';
+el.style.scale=sc!==1?String(sc):'';
+}
+function applyParts(html,parts){
+if(!parts||typeof parts!=='object'||!Object.keys(parts).length)return html;
+const t=document.createElement('template');
+t.innerHTML=html;
+t.content.querySelectorAll('[data-part]').forEach(el=>{if(parts[el.dataset.part])partStyle(el,parts[el.dataset.part]);});
+return t.innerHTML;
+}
 function renderSlide(slide){
 const template=TEMPLATES[slide.type];
 if(!template)return `<section class="slide slide-message"><h2 class="title">Onbekend slidetype</h2><p>${esc(slide.type)}</p></section>`;
-return template(slide).trim();
+let html=applyParts(template(slide).trim(),slide.parts);
+const els=Array.isArray(slide.elements)?slide.elements:[];
+if(els.length){
+const i=html.lastIndexOf('</section>');
+html=html.slice(0,i)+`<div class="free-layer">${els.map(renderFreeElement).join('')}</div>`+html.slice(i);
+}
+return html;
 }
 
 function messageSlide(title,text){
@@ -492,6 +550,7 @@ stage.innerHTML=slides.map(renderSlide).join('');
 // Planning en speelduur op het element zetten zodat de slideshow ze kan lezen.
 Array.from(stage.children).forEach((el,i)=>{
 const s=slides[i];
+if(s.id)el.dataset.id=s.id;
 if(s.from)el.dataset.from=s.from;
 if(s.until)el.dataset.until=s.until;
 if(Number(s.duration)>0)el.dataset.duration=String(Number(s.duration)*1000);
@@ -531,10 +590,14 @@ if(!paused)slideTimer=setTimeout(()=>advance(1),duration);
 }
 
 function advance(step){
+if(reloadAtNextSlide&&!IS_PREVIEW){location.reload();return;}
 // Nieuwe inhoud gepubliceerd? Dan nu (tussen twee slides) toepassen.
 if(pendingDeck){
+// Doorgaan na de slide die net te zien was, in plaats van opnieuw bij slide 1 te beginnen.
+const currentId=slideEls[currentSlide]?.dataset.id;
 buildDeck(pendingDeck);
 pendingDeck=null;
+currentSlide=currentId?slideEls.findIndex(el=>el.dataset.id===currentId):-1;
 step=1;
 }
 maybeDailyReload();
@@ -609,7 +672,31 @@ if(r.ok)location.reload();
 reloadCheckBusy=false;
 }
 
-function startLive(){
+/* Is index.html zelf vernieuwd (nieuwe functies)? Dan de pagina tussen twee slides verversen. */
+let indexSignature=null;
+async function pageSignature(){
+const r=await fetch('index.html?_='+Date.now(),{cache:'no-store'});
+if(!r.ok)throw new Error('HTTP '+r.status);
+const t=await r.text();
+let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;
+return t.length+':'+h;
+}
+async function checkForNewPage(){
+if(location.protocol==='file:')return;
+try{
+const sig=await pageSignature();
+if(indexSignature===null)indexSignature=sig;
+else if(sig!==indexSignature)reloadAtNextSlide=true;
+}catch(e){}
+}
+let reloadAtNextSlide=false;
+async function startLive(){
+// De <script src="slides.js"> bovenaan kan een oude versie uit de browsercache zijn
+// (GitHub Pages laat browsers bestanden 10 minuten bewaren). Haal daarom eerst de
+// nieuwste versie op; lukt dat niet binnen 4 seconden, dan geldt de versie die er al is.
+if(location.protocol!=='file:'){
+await Promise.race([loadSlidesScript(),new Promise(r=>setTimeout(r,4000))]);
+}
 if(window.PEELPUSH_SLIDES){
 buildDeck(window.PEELPUSH_SLIDES);
 }else{
@@ -618,6 +705,8 @@ slideEls=Array.from(stage.querySelectorAll('.slide'));
 }
 advance(1);
 setInterval(checkForNewSlides,SLIDES_CHECK_MS);
+checkForNewPage();
+setInterval(checkForNewPage,5*60*1000);
 }
 
 /* ================================================================
@@ -626,6 +715,34 @@ VOORBEELD VOOR admin.html
 function notifyAdminReady(){
 const target=window.parent!==window?window.parent:window.opener;
 if(target)target.postMessage({type:'peelpush-ready',mode:PREVIEW_MODE},'*');
+}
+/* Posities van de vrije elementen doorgeven aan admin.html (voor de sleepkaders). */
+let layoutObserver=null;
+function postLayout(){
+if(PREVIEW_MODE!=='slide'||window.parent===window)return;
+const rects={};
+const W=window.innerWidth,H=window.innerHeight;
+stage.querySelectorAll('.free-el[data-el]').forEach(el=>{
+const r=el.getBoundingClientRect();
+rects[el.dataset.el]={x:r.left/W*100,y:r.top/H*100,w:r.width/W*100,h:r.height/H*100};
+});
+stage.querySelectorAll('.slide.active [data-part]').forEach(el=>{
+const r=el.getBoundingClientRect();
+if(r.width<2||r.height<2)return;
+rects['part:'+el.dataset.part]={x:r.left/W*100,y:r.top/H*100,w:r.width/W*100,h:r.height/H*100};
+});
+window.parent.postMessage({type:'peelpush-layout',rects},'*');
+}
+function watchLayout(){
+if(PREVIEW_MODE!=='slide')return;
+layoutObserver?.disconnect();
+layoutObserver=new ResizeObserver(()=>postLayout());
+stage.querySelectorAll('.free-el,[data-part]').forEach(el=>{
+layoutObserver.observe(el);
+el.querySelectorAll('img').forEach(img=>img.addEventListener('load',postLayout,{once:true}));
+});
+postLayout();
+if(document.fonts?.ready)document.fonts.ready.then(postLayout);
 }
 function startPreview(){
 let started=false;
@@ -640,6 +757,21 @@ stage.innerHTML=msg.slide?renderSlide(msg.slide):messageSlide('Geen slide gesele
 slideEls=Array.from(stage.querySelectorAll(':scope > .slide'));
 slideEls.forEach(el=>el.classList.add('active'));
 applyFeedState();
+watchLayout();
+}
+if(msg.type==='peelpush-move'&&PREVIEW_MODE==='slide'&&msg.part){
+const el=stage.querySelector(`.slide.active [data-part="${CSS.escape(String(msg.part))}"]`);
+if(el){partStyle(el,msg);postLayout();}
+}
+if(msg.type==='peelpush-move'&&PREVIEW_MODE==='slide'&&!msg.part){
+// Snel verplaatsen tijdens het slepen, zonder de hele slide opnieuw op te bouwen.
+const el=stage.querySelector(`.free-el[data-el="${CSS.escape(String(msg.id))}"]`);
+if(el){
+if(msg.x!=null)el.style.left=msg.x+'%';
+if(msg.y!=null)el.style.top=msg.y+'%';
+if(msg.w!=null)el.style.width=msg.w+'%';
+postLayout();
+}
 }
 if(msg.type==='peelpush-play'&&PREVIEW_MODE==='play'&&msg.data){
 started=true;

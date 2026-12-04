@@ -19,6 +19,12 @@ Let op: het kantinescherm laadt na de installatie één keer opnieuw. Daarna haa
 - **Rechts**: pas tekst en afbeeldingen aan. Je kunt een afbeelding ook op het vak slepen of plakken met Ctrl+V.
   Onder **Weergave** zet je een slide aan of uit en stel je een eigen speelduur of een periode in (bijvoorbeeld "tonen tot en met 30 december").
 - **Midden**: hier zie je de slide precies zoals hij op de tv komt.
+- **Vrij indelen zoals in PowerPoint**: gebruik de knoppen **Tekst** en **Afbeelding** boven het voorbeeld. Daarmee zet je op elke slide extra tekstvakken en afbeeldingen.
+  - Slepen = verplaatsen. Je kunt ook de pijltjestoetsen gebruiken; met Shift gaat het sneller.
+  - Trek aan de witte hoekjes om groter of kleiner te maken.
+  - Dubbelklik op tekst om direct op de slide te typen.
+  - Rechts stel je de kleur, lettergrootte, uitlijning en een achtergrondvlak in.
+  - Met **Lege slide** begin je met een lege achtergrond en deel je alles zelf in.
 - **Sponsors**: gebruik **Sponsor** voor één logo. Zet "Logo op een wit vlak" aan bij logo's met donkere letters. Gebruik **Logowand** als je meerdere logo's samen op één slide wilt; je kunt er meerdere bestanden tegelijk naartoe slepen.
 - **▶ Afspelen**: speelt de hele slideshow af, ook de wijzigingen die je nog niet hebt gepubliceerd.
 - **Publiceren**: zet alles in één keer online. Na 2 tot 5 minuten wisselt het scherm vanzelf naar de nieuwe versie.

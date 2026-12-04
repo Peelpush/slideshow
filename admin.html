@@ -102,10 +102,49 @@ button{cursor:pointer}
 .add-inline:hover{border-color:var(--gold-deep);color:var(--text);background:#fffbea}
 
 /* ---------- Canvas ---------- */
-.canvas{display:flex;flex-direction:column;min-width:0;min-height:0;padding:1.2rem 1.4rem .8rem}
+.canvas{display:flex;flex-direction:column;min-width:0;min-height:0;padding:.9rem 1.4rem .8rem}
 .preview-area{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
-.preview-box{position:relative;overflow:hidden;border-radius:10px;background:var(--navy);box-shadow:0 18px 50px rgba(0,22,45,.28),0 0 0 1px rgba(0,0,0,.08)}
+.preview-box{position:relative;border-radius:10px;background:var(--navy);box-shadow:0 18px 50px rgba(0,22,45,.28),0 0 0 1px rgba(0,0,0,.08)}
+.preview-clip{position:absolute;inset:0;overflow:hidden;border-radius:10px}
 .preview-box iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0}
+/* Bewerklaag: sleepkaders boven het voorbeeld */
+.edit-layer{position:absolute;inset:0;z-index:3;touch-action:none}
+.eb{position:absolute;cursor:move;border:1px dashed rgba(255,255,255,.55);border-radius:2px;outline:1px dashed rgba(0,0,0,.35);outline-offset:-2px}
+.eb:hover{border:1px solid var(--gold)}
+.eb.sel{border:2px solid var(--gold);outline:none;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.eb .hd{position:absolute;width:12px;height:12px;background:#fff;border:2px solid var(--navy);border-radius:3px;display:none;z-index:2}
+.eb.sel .hd{display:block}
+.eb .hd[data-h="nw"]{left:-7px;top:-7px;cursor:nwse-resize}.eb .hd[data-h="ne"]{right:-7px;top:-7px;cursor:nesw-resize}
+.eb .hd[data-h="sw"]{left:-7px;bottom:-7px;cursor:nesw-resize}.eb .hd[data-h="se"]{right:-7px;bottom:-7px;cursor:nwse-resize}
+.eb .hd[data-h="w"]{left:-7px;top:calc(50% - 6px);cursor:ew-resize}.eb .hd[data-h="e"]{right:-7px;top:calc(50% - 6px);cursor:ew-resize}
+.eb.text .hd[data-h="nw"],.eb.text .hd[data-h="ne"],.eb.text .hd[data-h="sw"],.eb.text .hd[data-h="se"]{display:none}
+.eb .tag{position:absolute;left:-2px;top:-22px;background:var(--gold);color:var(--navy-deep);font-size:10px;font-weight:900;letter-spacing:.5px;padding:2px 6px;border-radius:4px;white-space:nowrap;display:none}
+.eb.sel .tag{display:block}
+.inline-edit{position:absolute;z-index:6;resize:none;border:2px solid var(--gold);border-radius:4px;background:rgba(0,26,48,.92);outline:none;font-family:var(--font);line-height:1.12;padding:0;margin:0;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.eb.part{border:1px solid transparent;outline:none}
+.eb.part:hover{border:1px dashed var(--gold);background:rgba(253,195,0,.06)}
+.eb.part.sel{border:2px solid var(--gold);background:transparent}
+.eb.part .hd[data-h="w"],.eb.part .hd[data-h="e"]{display:none!important}
+.eb.part .tag{background:#fff;color:var(--navy)}
+.guide{position:absolute;background:#ff3d9a;pointer-events:none;z-index:4;display:none}
+.guide.v{top:0;bottom:0;width:1px;left:50%}
+.guide.h{left:0;right:0;height:1px;top:50%}
+.canvas-tools{display:flex;align-items:center;gap:.5rem;padding-bottom:.8rem;flex-wrap:wrap}
+.canvas-tools .hint{color:var(--muted);font-size:.76rem;font-weight:600;margin-left:.4rem}
+.tool-btn{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--line-strong);background:#fff;border-radius:10px;padding:.5rem .8rem;font-weight:800;font-size:.82rem}
+.tool-btn:hover{border-color:var(--gold-deep);background:#fffbea}
+.tool-btn .ic{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;background:var(--navy);color:var(--gold);font-size:.75rem;font-weight:900}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:.45rem .65rem;font-weight:800;font-size:.78rem;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--navy);color:#fff}
+.swatches{display:flex;gap:.4rem;flex-wrap:wrap}
+.swatch{width:30px;height:30px;border-radius:8px;border:2px solid var(--line-strong);cursor:pointer;position:relative}
+.swatch.on{border-color:var(--navy);box-shadow:0 0 0 2px #fff inset}
+.swatch.none{background:repeating-linear-gradient(45deg,#fff 0 5px,#e6eaef 5px 10px)}
+.stepper{display:flex;align-items:center;gap:.35rem}
+.stepper .input{text-align:center;max-width:80px}
+.el-back{display:inline-flex;align-items:center;gap:.3rem;border:0;background:transparent;color:var(--blue);font-weight:800;font-size:.8rem;padding:0;margin-bottom:.6rem}
 .canvas-bar{display:flex;align-items:center;justify-content:center;gap:.7rem;padding-top:.8rem;font-weight:700;color:var(--muted);font-size:.82rem;flex-wrap:wrap}
 .canvas-bar .sep{flex:0 0 1px;height:20px;background:var(--line-strong);margin:0 .4rem}
 
@@ -265,9 +304,15 @@ body{overflow:auto;height:auto}
   </aside>
 
   <section class="canvas" aria-label="Voorbeeld">
+    <div class="canvas-tools">
+      <button class="tool-btn" id="btn-add-text" title="Tekstvak toevoegen (T)"><span class="ic">T</span>Tekst</button>
+      <button class="tool-btn" id="btn-add-image" title="Afbeelding toevoegen"><span class="ic">▣</span>Afbeelding</button>
+      <span class="hint">Alles op de slide is te verslepen · hoekjes = groter/kleiner · dubbelklik op tekst = typen</span>
+    </div>
     <div class="preview-area" id="preview-area">
       <div class="preview-box" id="preview-box">
-        <iframe id="preview-frame" title="Voorbeeld van de slide" src="index.html?preview=slide"></iframe>
+        <div class="preview-clip"><iframe id="preview-frame" title="Voorbeeld van de slide" src="index.html?preview=slide"></iframe></div>
+        <div class="edit-layer" id="edit-layer"><div class="guide v" id="guide-v"></div><div class="guide h" id="guide-h"></div></div>
       </div>
     </div>
     <div class="canvas-bar">
@@ -428,7 +473,13 @@ const TYPES={
       {key:'caption',label:'Onderschrift (optioneel)',type:'text'}],
     defaults:{image:'',fit:'contain',caption:''}}
 };
-const TYPE_ORDER=['mededeling','evenement','foto','sponsor','logowand','speler','actie','afbeelding','cta','social','welkom','uitslagen-dames','uitslagen-heren-jeugd'];
+TYPES.vrij={name:'Lege slide',desc:'Alleen de achtergrond: zet zelf tekst en afbeeldingen neer, zoals in PowerPoint.',
+  sketch:[[24,30,52,12,'g'],[30,48,40,5,'w'],[62,58,24,30,'i']],
+  fields:[
+    {key:'strokes',label:'Gele verfstrepen tonen',type:'checkbox',def:false},
+    {type:'info',text:'Gebruik de knoppen “Tekst” en “Afbeelding” boven het voorbeeld en sleep alles op de juiste plek. Dit werkt trouwens op élke slide.'}],
+  defaults:{strokes:false}};
+const TYPE_ORDER=['vrij','mededeling','evenement','foto','sponsor','logowand','speler','actie','afbeelding','cta','social','welkom','uitslagen-dames','uitslagen-heren-jeugd'];
 
 /* =====================================================================
    HULPFUNCTIES
@@ -458,6 +509,8 @@ function sketchHtml(type,extraClass=''){
 const state={
   doc:{version:1,settings:{slideDurationSec:DEFAULT_DURATION_SEC},slides:[]},
   selectedId:null,
+  selectedEl:null,       // id van het geselecteerde tekstvak/afbeelding op de slide
+  rects:{},              // posities van de vrije elementen zoals het voorbeeld ze meldt
   pending:{},            // nieuw gekozen afbeeldingen: pad → data-URL (nog niet gepubliceerd)
   cache:{},              // net gepubliceerde afbeeldingen, voor het voorbeeld tot de website is bijgewerkt
   publishedJson:'',      // inhoud zoals die nu online staat
@@ -479,7 +532,10 @@ function slideImagePaths(s){
   const out=[];
   Object.values(s||{}).forEach(v=>{
     if(typeof v==='string')out.push(v);
-    else if(Array.isArray(v))v.forEach(x=>{if(typeof x==='string')out.push(x);});
+    else if(Array.isArray(v))v.forEach(x=>{
+      if(typeof x==='string')out.push(x);
+      else if(x&&typeof x==='object'&&typeof x.src==='string')out.push(x.src);
+    });
   });
   return out;
 }
@@ -505,7 +561,15 @@ function normalizeDoc(doc){
   return d;
 }
 function newSlide(type){
-  return Object.assign({id:uid(),type,enabled:true},clone(TYPES[type]?.defaults||{}));
+  const s=Object.assign({id:uid(),type,enabled:true},clone(TYPES[type]?.defaults||{}));
+  if(type==='vrij')s.elements=[
+    Object.assign(newElement('text'),{x:10,y:34,w:80,text:'Titel van de slide',size:110,color:'gold',weight:900,upper:true}),
+    Object.assign(newElement('text'),{x:20,y:56,w:60,text:'Typ hier je tekst',size:44,color:'muted',weight:600})];
+  return s;
+}
+function newElement(kind,src=''){
+  if(kind==='image')return{id:'e-'+uid().slice(2),kind:'image',x:35,y:22,w:30,src,frame:false,rounded:false,shadow:true};
+  return{id:'e-'+uid().slice(2),kind:'text',x:20,y:42,w:60,text:'Nieuwe tekst',size:72,color:'white',weight:800,upper:false,align:'center',bg:'none'};
 }
 function slideLabel(s){
   const t=TYPES[s.type];
@@ -515,6 +579,7 @@ function slideLabel(s){
     return first(s.caption)||ownTitle||fileName(s.image)||t.name;
   }
   if(s.type==='sponsor')return prettyName(s.logo)||first(s.title)||first(s.label)||t.name;
+  if(s.type==='vrij'){const tx=(s.elements||[]).find(e=>e.kind==='text'&&String(e.text||'').trim());return tx?first(tx.text):t.name;}
   return first(s.title)||t?.name||s.type;
 }
 /* 'images/sponsor-de-heere-van-meijel.png' → 'De heere van meijel' (naam in de slidelijst) */
@@ -569,6 +634,7 @@ function afterChange({thumbs=[],inspector=false}={}){
   renderList();
   if(inspector)renderInspector();
   sendMainPreview();
+  drawOverlay();
   if(thumbs==='all')slides().forEach(s=>queueThumb(s.id));
   else thumbs.forEach(queueThumb);
   updateChrome();
@@ -763,7 +829,8 @@ function select(id,{scroll=true}={}){
   if(!id||id===state.selectedId&&$('#inspector').childElementCount)return;
   closeChange();
   state.selectedId=id;
-  renderList();renderInspector();sendMainPreview();
+  state.selectedEl=null;state.rects={};
+  renderList();renderInspector();sendMainPreview();drawOverlay();
   if(scroll)items.get(id)?.li.scrollIntoView({block:'nearest',behavior:'smooth'});
 }
 listEl.addEventListener('click',e=>{const li=e.target.closest('.slide-item');if(li)select(li.dataset.id,{scroll:false});});
@@ -849,6 +916,7 @@ function sendThumb(id){
 let playWindow=null;
 window.addEventListener('message',e=>{
   const msg=e.data;
+  if(msg&&msg.type==='peelpush-layout'&&e.source===frame.contentWindow){state.rects=msg.rects||{};drawOverlay();return;}
   if(!msg||msg.type!=='peelpush-ready')return;
   if(e.source===frame.contentWindow){mainReady=true;sendMainPreview();return;}
   for(const it of items.values()){if(it.frame&&e.source===it.frame.contentWindow){sendThumb(it.id);return;}}
@@ -858,6 +926,377 @@ window.addEventListener('message',e=>{
     const images={};slides().forEach(s=>Object.assign(images,imagesFor(s)));
     e.source.postMessage({type:'peelpush-play',data:clone(state.doc),images,start},'*');
   }
+});
+
+/* =====================================================================
+   VRIJE ELEMENTEN: tekstvakken en afbeeldingen slepen en schalen
+   ===================================================================== */
+const editLayer=$('#edit-layer');
+const guideV=$('#guide-v'),guideH=$('#guide-h');
+const numv=(v,d=0)=>{const n=Number(v);return Number.isFinite(n)?n:d;};
+const round1=v=>Math.round(v*10)/10;
+const PART_LABELS={logo:'Logo',title:'Titel',image:'Afbeelding',copy:'Tekstblok',poster:'Poster',photo:'Foto',label:'Label',card:'Kaart',head:'Kop',content:'Inhoud',grid:'Kanalen'};
+const isPart=id=>typeof id==='string'&&id.startsWith('part:');
+function selectedPart(){
+  const s=selected();if(!s||!isPart(state.selectedEl))return null;
+  const name=state.selectedEl.slice(5);
+  if(!state.rects[state.selectedEl]&&!(s.parts&&s.parts[name]))return null;
+  return{name,label:PART_LABELS[name]||name,data:(s.parts&&s.parts[name])||{}};
+}
+function setPart(name,vals){
+  const s=selected();if(!s)return;
+  if(!s.parts||typeof s.parts!=='object')s.parts={};
+  const p=Object.assign({x:0,y:0,s:1},s.parts[name]||{},vals);
+  p.x=round1(numv(p.x));p.y=round1(numv(p.y));p.s=Math.round(Math.max(0.1,Math.min(5,numv(p.s,1)))*100)/100;
+  if(!p.x&&!p.y&&p.s===1)delete s.parts[name];else s.parts[name]=p;
+  if(!Object.keys(s.parts).length)delete s.parts;
+}
+function currentElements(){const s=selected();return s&&Array.isArray(s.elements)?s.elements:[];}
+function selectedElement(){return currentElements().find(e=>e.id===state.selectedEl)||null;}
+let drag=null;
+
+function drawOverlay(){
+  const els=currentElements();
+  const partIds=Object.keys(state.rects).filter(isPart);
+  const keep=new Set([...els.map(e=>e.id),...partIds]);
+  editLayer.querySelectorAll('.eb').forEach(b=>{if(!keep.has(b.dataset.id))b.remove();});
+  partIds.forEach((id,i)=>{
+    let b=editLayer.querySelector(`.eb[data-id="${CSS.escape(id)}"]`);
+    if(!b){
+      b=document.createElement('div');b.className='eb part';b.dataset.id=id;
+      b.innerHTML='<span class="tag"></span>'+['nw','ne','sw','se'].map(h=>`<span class="hd" data-h="${h}"></span>`).join('');
+      editLayer.append(b);
+    }
+    const name=id.slice(5);
+    b.classList.toggle('sel',id===state.selectedEl);
+    b.style.zIndex=String(i+1);
+    b.querySelector('.tag').textContent=(PART_LABELS[name]||name).toUpperCase();
+    b.title=(PART_LABELS[name]||name)+' — slepen om te verplaatsen, hoekjes om te schalen, dubbelklik om de inhoud te wijzigen';
+    if(drag&&drag.id===id)return;
+    const r=state.rects[id];
+    b.style.left=r.x+'%';b.style.top=r.y+'%';b.style.width=r.w+'%';b.style.height=r.h+'%';
+  });
+  els.forEach((el,i)=>{
+    let b=editLayer.querySelector(`.eb[data-id="${CSS.escape(el.id)}"]`);
+    if(!b){
+      b=document.createElement('div');b.className='eb';b.dataset.id=el.id;
+      b.innerHTML='<span class="tag"></span>'+['nw','ne','sw','se','w','e'].map(h=>`<span class="hd" data-h="${h}"></span>`).join('');
+      editLayer.append(b);
+    }
+    b.classList.toggle('sel',el.id===state.selectedEl);
+    b.classList.toggle('text',el.kind!=='image');
+    b.style.zIndex=String(100+i);
+    b.querySelector('.tag').textContent=el.kind==='image'?'AFBEELDING':'TEKST';
+    b.title=el.kind==='image'?'Afbeelding — slepen om te verplaatsen, dubbelklik om te wisselen':'Tekst — slepen om te verplaatsen, dubbelklik om te typen';
+    const r=state.rects[el.id];
+    if(drag&&drag.id===el.id){if(r&&el.kind!=='image')b.style.height=r.h+'%';return;}
+    const box=r||{x:numv(el.x),y:numv(el.y),w:numv(el.w,30),h:el.kind==='image'?15:8};
+    b.style.left=box.x+'%';b.style.top=box.y+'%';b.style.width=box.w+'%';b.style.height=box.h+'%';
+  });
+}
+function selectElement(id,{focusText=false}={}){
+  closeChange();
+  state.selectedEl=id;
+  drawOverlay();renderInspector();
+  if(focusText)setTimeout(()=>{const t=inspector.querySelector('[data-ekey="text"]');if(t){t.focus();t.select();}},30);
+}
+let moveFrame=0;
+function postMove(id,x,y,w){
+  cancelAnimationFrame(moveFrame);
+  moveFrame=requestAnimationFrame(()=>frame.contentWindow?.postMessage({type:'peelpush-move',id,x,y,w},'*'));
+}
+editLayer.addEventListener('pointerdown',e=>{
+  if(e.button!==0)return;
+  const b=e.target.closest('.eb');
+  if(!b){if(state.selectedEl){state.selectedEl=null;drawOverlay();renderInspectorKeepScroll();}return;}
+  e.preventDefault();
+  if(isPart(b.dataset.id)){
+    const id=b.dataset.id,name=id.slice(5);
+    if(state.selectedEl!==id)selectElement(id);
+    const L=editLayer.getBoundingClientRect();
+    const p=(selected().parts||{})[name]||{};
+    drag={id,kind:'part',name,handle:e.target.dataset.h||null,px:e.clientX,py:e.clientY,W:L.width,H:L.height,
+      r:Object.assign({},state.rects[id]),sx:numv(p.x),sy:numv(p.y),ss:numv(p.s,1),moved:false,box:b};
+    b.setPointerCapture(e.pointerId);
+    return;
+  }
+  const el=currentElements().find(x=>x.id===b.dataset.id);if(!el)return;
+  if(state.selectedEl!==el.id)selectElement(el.id);
+  const L=editLayer.getBoundingClientRect();
+  const r=state.rects[el.id]||{x:numv(el.x),y:numv(el.y),w:numv(el.w,30),h:el.kind==='image'?15:8};
+  drag={id:el.id,kind:el.kind,handle:e.target.dataset.h||null,px:e.clientX,py:e.clientY,W:L.width,H:L.height,
+    x:numv(el.x),y:numv(el.y),w:numv(el.w,30),h:r.h,moved:false,box:b};
+  b.setPointerCapture(e.pointerId);
+});
+editLayer.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const dx=(e.clientX-drag.px)/drag.W*100,dy=(e.clientY-drag.py)/drag.H*100;
+  if(!drag.moved&&Math.abs(e.clientX-drag.px)+Math.abs(e.clientY-drag.py)<3)return;
+  drag.moved=true;
+  if(drag.kind==='part'){
+    const r=drag.r,hd=drag.handle;
+    let k=1,mx=dx,my=dy;
+    if(hd){
+      const sx=hd.includes('e')?1:-1,sy=hd.includes('s')?1:-1;
+      k=Math.max(0.15,(r.w+sx*dx)/r.w);
+      mx=(r.w*k-r.w)/2*sx;my=(r.h*k-r.h)/2*sy;
+    }else if(!e.altKey){
+      if(Math.abs(r.x+r.w/2+mx-50)<1.2){mx=50-r.w/2-r.x;guideV.style.display='block';}else guideV.style.display='none';
+      if(Math.abs(r.y+r.h/2+my-50)<1.6){my=50-r.h/2-r.y;guideH.style.display='block';}else guideH.style.display='none';
+    }
+    const nw=r.w*k,nh=r.h*k,cx=r.x+r.w/2+mx,cy=r.y+r.h/2+my;
+    Object.assign(drag.box.style,{left:(cx-nw/2)+'%',top:(cy-nh/2)+'%',width:nw+'%',height:nh+'%'});
+    drag.nx=round1(drag.sx+mx);drag.ny=round1(drag.sy+my);drag.ns=Math.round(drag.ss*k*100)/100;
+    cancelAnimationFrame(moveFrame);
+    moveFrame=requestAnimationFrame(()=>frame.contentWindow?.postMessage({type:'peelpush-move',part:drag?.name,x:drag?.nx,y:drag?.ny,s:drag?.ns},'*'));
+    return;
+  }
+  let {x,y,w}=drag,h=drag.h;
+  const scaleH=nw=>drag.kind==='image'?drag.h*nw/drag.w:drag.h;
+  const hd=drag.handle;
+  let snapV=false,snapH=false;
+  if(!hd){
+    x+=dx;y+=dy;
+    if(!e.altKey){
+      if(Math.abs(x+w/2-50)<1.2){x=50-w/2;snapV=true;}
+      if(Math.abs(y+h/2-50)<1.6){y=50-h/2;snapH=true;}
+      if(Math.abs(x)<1)x=0;if(Math.abs(x+w-100)<1)x=100-w;
+      if(Math.abs(y)<1.2)y=0;if(Math.abs(y+h-100)<1.2)y=100-h;
+    }
+  }else{
+    if(hd==='e'||hd==='se'||hd==='ne')w=Math.max(3,drag.w+dx);
+    else w=Math.max(3,drag.w-dx);
+    if(hd==='w'||hd==='sw'||hd==='nw')x=drag.x+(drag.w-w);
+    h=scaleH(w);
+    if(hd==='ne'||hd==='nw')y=drag.y+(drag.h-h);
+    if(!e.altKey&&Math.abs(x+w/2-50)<0.8&&(hd==='e'||hd==='w')){snapV=true;}
+  }
+  guideV.style.display=snapV?'block':'none';
+  guideH.style.display=snapH?'block':'none';
+  drag.nx=round1(x);drag.ny=round1(y);drag.nw=round1(w);
+  const b=drag.box;
+  b.style.left=drag.nx+'%';b.style.top=drag.ny+'%';b.style.width=drag.nw+'%';
+  if(drag.kind==='image')b.style.height=h+'%';
+  postMove(drag.id,drag.nx,drag.ny,drag.nw);
+});
+function endDrag(){
+  if(!drag)return;
+  const d=drag;drag=null;
+  guideV.style.display='none';guideH.style.display='none';
+  if(!d.moved)return;
+  const s=selected();
+  if(d.kind==='part'){
+    change(()=>setPart(d.name,{x:d.nx,y:d.ny,s:d.ns}),{discrete:true,thumbs:[s.id]});
+    renderInspectorKeepScroll();
+    return;
+  }
+  const el=currentElements().find(x=>x.id===d.id);if(!el)return;
+  change(()=>{el.x=d.nx;el.y=d.ny;el.w=d.nw;},{discrete:true,thumbs:[s.id]});
+  renderInspectorKeepScroll();
+}
+editLayer.addEventListener('pointerup',endDrag);
+editLayer.addEventListener('pointercancel',endDrag);
+editLayer.addEventListener('dblclick',e=>{
+  const b=e.target.closest('.eb');if(!b)return;
+  if(isPart(b.dataset.id)){state.selectedEl=null;drawOverlay();renderInspectorKeepScroll();toast('Hier pas je de tekst en afbeeldingen van de opmaak aan.');return;}
+  const el=currentElements().find(x=>x.id===b.dataset.id);
+  if(el?.kind==='text')startInlineEdit(el);
+  else if(el?.kind==='image')inspector.querySelector('[data-act="el-pick"]')?.click();
+});
+/* Direct in het tekstvak op de slide typen (zoals in PowerPoint). */
+const INLINE_COLORS={gold:'#fdc300',white:'#ffffff',muted:'rgba(255,255,255,.74)',navy:'#ffffff'};
+function startInlineEdit(el){
+  if(state.selectedEl!==el.id)selectElement(el.id);
+  editLayer.querySelector('.inline-edit')?.blur();
+  const b=editLayer.querySelector(`.eb[data-id="${CSS.escape(el.id)}"]`);if(!b)return;
+  const scale=editLayer.clientWidth/1920;
+  const fs=numv(el.size,64)*scale;
+  const ta=document.createElement('textarea');
+  ta.className='inline-edit';
+  ta.value=el.text??'';
+  Object.assign(ta.style,{left:b.style.left,top:b.style.top,width:b.style.width,minHeight:b.style.height,
+    fontSize:fs+'px',fontWeight:String(numv(el.weight,800)),textAlign:el.align||'left',
+    color:INLINE_COLORS[el.color]||'#fff',textTransform:el.upper?'uppercase':'none',
+    padding:el.bg&&el.bg!=='none'?`${fs*.35}px ${fs*.65}px`:'0'});
+  const fit=()=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+'px';};
+  ta.addEventListener('input',()=>{
+    const s=selected();
+    change(()=>{el.text=ta.value;},{thumbs:[s.id]});
+    fit();
+    const t=inspector.querySelector('[data-ekey="text"]');if(t&&t!==document.activeElement)t.value=ta.value;
+  });
+  ta.addEventListener('keydown',ev=>{
+    ev.stopPropagation();
+    if(ev.key==='Escape'||(ev.key==='Enter'&&(ev.ctrlKey||ev.metaKey))){ev.preventDefault();ta.blur();}
+  });
+  ta.addEventListener('pointerdown',ev=>ev.stopPropagation());
+  ta.addEventListener('blur',()=>{ta.remove();closeChange();renderInspectorKeepScroll();});
+  editLayer.append(ta);
+  fit();ta.focus();ta.select();
+}
+
+function addElement(el){
+  const s=selected();
+  if(!s){toast('Maak of kies eerst een slide.','warn');return;}
+  change(()=>{if(!Array.isArray(s.elements))s.elements=[];s.elements.push(el);},{discrete:true,thumbs:[s.id]});
+  selectElement(el.id);
+  if(el.kind==='text')setTimeout(()=>startInlineEdit(el),120);
+}
+$('#btn-add-text').onclick=()=>addElement(newElement('text'));
+$('#btn-add-image').onclick=async()=>{
+  if(!selected()){toast('Maak of kies eerst een slide.','warn');return;}
+  const path=await openImagePicker(null);
+  if(path)addElement(newElement('image',path));
+};
+function elementAction(act,btn){
+  const s=selected();const list=currentElements();const el=selectedElement();
+  const i=list.indexOf(el);
+  if(act==='el-deselect'){state.selectedEl=null;drawOverlay();renderInspectorKeepScroll();return;}
+  if(act==='el-select'){selectElement(btn.dataset.id);return;}
+  const part=selectedPart();
+  if(part){
+    if(act==='el-part-reset'){change(()=>{setPart(part.name,{x:0,y:0,s:1});},{discrete:true,thumbs:[s.id]});renderInspectorKeepScroll();}
+    else if(act==='el-part-scale'){const st=Number(btn.dataset.step);change(()=>setPart(part.name,{s:numv(part.data.s,1)+st}),{thumbs:[s.id]});renderInspectorKeepScroll();}
+    return;
+  }
+  if(!el)return;
+  const done=()=>renderInspectorKeepScroll();
+  if(act==='el-del'){
+    change(()=>{list.splice(i,1);},{discrete:true,thumbs:[s.id]});
+    state.selectedEl=null;drawOverlay();done();
+    toast(el.kind==='image'?'Afbeelding verwijderd.':'Tekstvak verwijderd.','info',5000,{label:'Ongedaan maken',run:undo});
+  }else if(act==='el-dup'){
+    const copy=Object.assign(clone(el),{id:'e-'+uid().slice(2),x:numv(el.x)+2,y:numv(el.y)+2});
+    change(()=>{list.splice(i+1,0,copy);},{discrete:true,thumbs:[s.id]});
+    selectElement(copy.id);
+  }else if(act==='el-front'||act==='el-backz'){
+    const j=act==='el-front'?i+1:i-1;
+    if(j<0||j>=list.length)return;
+    change(()=>{[list[i],list[j]]=[list[j],list[i]];},{discrete:true,thumbs:[s.id]});done();
+  }else if(act==='el-set'){
+    const k=btn.dataset.k;let v=btn.dataset.v;
+    if(['weight'].includes(k))v=Number(v);
+    change(()=>{el[k]=v;},{discrete:true,thumbs:[s.id]});done();
+  }else if(act==='el-size'){
+    const step=Number(btn.dataset.step);
+    change(()=>{el.size=Math.max(12,Math.min(400,numv(el.size,64)+step));},{thumbs:[s.id]});done();
+  }else if(act==='el-center-h'){
+    const w=state.rects[el.id]?.w??numv(el.w);
+    change(()=>{el.x=round1(50-w/2);},{discrete:true,thumbs:[s.id]});done();
+  }else if(act==='el-center-v'){
+    const h=state.rects[el.id]?.h??10;
+    change(()=>{el.y=round1(50-h/2);},{discrete:true,thumbs:[s.id]});done();
+  }
+}
+async function pickElementImage(){
+  const el=selectedElement();if(!el)return;
+  const path=await openImagePicker(el.src);
+  if(!path)return;
+  change(()=>{el.src=path;},{discrete:true,thumbs:[state.selectedId]});
+  renderInspectorKeepScroll();
+}
+function nudgeElement(dx,dy){
+  const part=selectedPart();
+  if(part){change(()=>setPart(part.name,{x:numv(part.data.x)+dx,y:numv(part.data.y)+dy}),{thumbs:[state.selectedId]});renderInspectorKeepScroll();return;}
+  const el=selectedElement();if(!el)return;
+  change(()=>{el.x=round1(numv(el.x)+dx);el.y=round1(numv(el.y)+dy);},{thumbs:[state.selectedId]});
+  renderInspectorKeepScroll();
+}
+function partInspectorHtml(s,part){
+  const d=part.data;
+  return `
+    <div class="insp-head">
+      <button class="el-back" data-act="el-deselect">‹ Terug naar de slide</button>
+      <div class="insp-type"><div class="sk" style="display:grid;place-items:center;color:var(--gold);font-weight:900;font-size:1.3rem">✥</div>
+        <div><strong>${esc(part.label)}</strong><span>Onderdeel van de opmaak · slepen = verplaatsen, hoekjes = groter/kleiner</span></div></div>
+    </div>
+    <div class="section"><h3>Plek en grootte</h3>
+      <div class="field"><label class="lbl">Grootte</label>
+        <div class="stepper"><button class="btn btn-light btn-sm" data-act="el-part-scale" data-step="-0.1" aria-label="Kleiner">−</button>
+        <input class="input" type="number" min="10" max="500" step="5" data-pkey="s" value="${esc(Math.round(numv(d.s,1)*100))}" aria-label="Grootte in procent"><span style="font-weight:700">%</span>
+        <button class="btn btn-light btn-sm" data-act="el-part-scale" data-step="0.1" aria-label="Groter">+</button></div></div>
+      <div class="row2">
+        <div><label class="lbl">Naar rechts (%)</label><input class="input" type="number" step="0.5" data-pkey="x" value="${esc(numv(d.x))}"></div>
+        <div><label class="lbl">Naar beneden (%)</label><input class="input" type="number" step="0.5" data-pkey="y" value="${esc(numv(d.y))}"></div>
+      </div>
+      <div style="margin-top:.8rem"><button class="btn btn-light btn-sm" data-act="el-part-reset" ${!d.x&&!d.y&&numv(d.s,1)===1?'disabled':''}>↺ Terug naar de standaardplek</button></div>
+      <div class="hint" style="font-size:.74rem;color:var(--muted);margin-top:.8rem;line-height:1.45">De tekst of afbeelding zelf wijzig je via <b>‹ Terug naar de slide</b>. Pijltjestoetsen = verschuiven, Alt tijdens slepen = niet automatisch centreren.</div>
+    </div>`;
+}
+$('#inspector').addEventListener('input',e=>{
+  const t=e.target;const k=t.dataset.pkey;if(!k)return;
+  const part=selectedPart();if(!part)return;
+  const n=Number(t.value);if(t.value===''||!Number.isFinite(n))return;
+  change(()=>setPart(part.name,{[k]:k==='s'?n/100:n}),{thumbs:[state.selectedId]});
+});
+function elementInspectorHtml(s,el){
+  const idx=selectedIndex();
+  const seg=(k,opts,cur)=>`<div class="seg">${opts.map(([v,l])=>`<button data-act="el-set" data-k="${k}" data-v="${v}" class="${String(cur)===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
+  const sw=(k,opts,cur)=>`<div class="swatches">${opts.map(([v,c,l])=>`<button class="swatch ${v==='none'?'none':''} ${cur===v?'on':''}" style="${v==='none'?'':`background:${c}`}" data-act="el-set" data-k="${k}" data-v="${v}" title="${l}" aria-label="${l}"></button>`).join('')}</div>`;
+  const isImg=el.kind==='image';
+  const body=isImg?`
+    <div class="section"><h3>Afbeelding</h3>
+      <div class="field"><div class="img-field">
+        <div class="img-thumb">${el.src?`<img src="${esc(resolveImg(el.src))}" alt="">`:'<span class="none">Geen afbeelding</span>'}</div>
+        <div><div class="img-name">${el.src?esc(fileName(el.src)):'Nog niets gekozen'}${state.pending[el.src]?'<span class="new">NIEUW</span>':''}</div>
+        <div class="img-actions"><button class="btn btn-navy btn-sm" data-act="el-pick">Andere afbeelding…</button></div></div>
+      </div></div>
+      <div class="field"><label class="check"><input type="checkbox" data-ekey="shadow" ${el.shadow?'checked':''}> Schaduw</label></div>
+      <div class="field"><label class="check"><input type="checkbox" data-ekey="rounded" ${el.rounded?'checked':''}> Afgeronde hoeken</label></div>
+      <div class="field"><label class="check"><input type="checkbox" data-ekey="frame" ${el.frame?'checked':''}> Gele rand</label></div>
+    </div>`:`
+    <div class="section"><h3>Tekst</h3>
+      <div class="field"><textarea class="textarea" rows="3" data-ekey="text" aria-label="Tekst">${esc(el.text??'')}</textarea><div class="hint">Enter = nieuwe regel. Je kunt ook dubbelklikken op het tekstvak in het voorbeeld en daar direct typen.</div></div>
+      <div class="field"><label class="lbl">Lettergrootte</label>
+        <div class="stepper"><button class="btn btn-light btn-sm" data-act="el-size" data-step="-8" aria-label="Kleiner">A−</button>
+        <input class="input" type="number" min="12" max="400" data-ekey="size" value="${esc(numv(el.size,64))}" aria-label="Lettergrootte">
+        <button class="btn btn-light btn-sm" data-act="el-size" data-step="8" aria-label="Groter">A+</button></div></div>
+      <div class="field"><label class="lbl">Kleur</label>${sw('color',[['gold','#fdc300','Geel'],['white','#ffffff','Wit'],['muted','#b9c3cc','Lichtgrijs'],['navy','#001a30','Donkerblauw']],el.color||'white')}</div>
+      <div class="field"><label class="lbl">Dikte</label>${seg('weight',[[500,'Normaal'],[700,'Vet'],[900,'Extra vet']],numv(el.weight,800)>=850?900:numv(el.weight,800)>=650?700:500)}</div>
+      <div class="field"><label class="lbl">Uitlijning</label>${seg('align',[['left','Links'],['center','Midden'],['right','Rechts']],el.align||'left')}</div>
+      <div class="field"><label class="check"><input type="checkbox" data-ekey="upper" ${el.upper?'checked':''}> HOOFDLETTERS</label></div>
+      <div class="field"><label class="lbl">Achtergrondvlak</label>${sw('bg',[['none','','Geen'],['gold','#fdc300','Geel'],['navy','#001a30','Donkerblauw'],['white','#ffffff','Wit']],el.bg||'none')}
+        <div class="hint">Tip: geel vlak + donkerblauwe tekst valt het meest op.</div></div>
+    </div>`;
+  return `
+    <div class="insp-head">
+      <button class="el-back" data-act="el-deselect">‹ Terug naar de slide</button>
+      <div class="insp-type"><div class="sk" style="display:grid;place-items:center;color:var(--gold);font-weight:900;font-size:1.3rem">${isImg?'▣':'T'}</div>
+        <div><strong>${isImg?'Afbeelding':'Tekstvak'}</strong><span>Op slide ${idx+1} · sleep in het voorbeeld om te verplaatsen</span></div></div>
+      <div class="insp-actions">
+        <button class="btn btn-light btn-sm" data-act="el-front" title="Over andere elementen heen leggen">⬆ Naar voren</button>
+        <button class="btn btn-light btn-sm" data-act="el-backz" title="Onder andere elementen leggen">⬇ Naar achteren</button>
+        <button class="btn btn-light btn-sm" data-act="el-dup">⧉ Dupliceren</button>
+        <button class="btn btn-danger btn-sm" data-act="el-del">Verwijderen</button>
+      </div>
+    </div>
+    ${body}
+    <div class="section"><h3>Positie en grootte</h3>
+      <div class="row2" style="grid-template-columns:1fr 1fr 1fr">
+        <div><label class="lbl">Links (%)</label><input class="input" type="number" step="0.5" data-ekey="x" value="${esc(numv(el.x))}"></div>
+        <div><label class="lbl">Boven (%)</label><input class="input" type="number" step="0.5" data-ekey="y" value="${esc(numv(el.y))}"></div>
+        <div><label class="lbl">Breedte (%)</label><input class="input" type="number" step="0.5" min="3" data-ekey="w" value="${esc(numv(el.w,30))}"></div>
+      </div>
+      <div style="display:flex;gap:.4rem;margin-top:.7rem;flex-wrap:wrap">
+        <button class="btn btn-light btn-sm" data-act="el-center-h">↔ Horizontaal centreren</button>
+        <button class="btn btn-light btn-sm" data-act="el-center-v">↕ Verticaal centreren</button>
+      </div>
+      <div class="hint" style="font-size:.72rem;color:var(--muted);margin-top:.6rem">Pijltjestoetsen = verschuiven (met Shift sneller). Houd Alt ingedrukt tijdens het slepen om niet automatisch uit te lijnen.</div>
+    </div>`;
+}
+$('#inspector').addEventListener('input',e=>{
+  const t=e.target;const k=t.dataset.ekey;if(!k||t.type==='checkbox')return;
+  const el=selectedElement();if(!el)return;
+  change(()=>{
+    if(['x','y','w','size'].includes(k)){const n=Number(t.value);if(t.value!==''&&Number.isFinite(n))el[k]=k==='w'?Math.max(3,n):n;}
+    else el[k]=t.value;
+  },{thumbs:[state.selectedId]});
+});
+$('#inspector').addEventListener('change',e=>{
+  const t=e.target;const k=t.dataset.ekey;if(!k)return;
+  const el=selectedElement();if(!el)return;
+  if(t.type==='checkbox')change(()=>{el[k]=t.checked;},{discrete:true,thumbs:[state.selectedId]});
+  else closeChange();
 });
 
 /* =====================================================================
@@ -914,9 +1353,15 @@ function renderInspector(){
     inspector.innerHTML=`<div class="empty-state"><strong>Nog geen slides</strong>Klik op <b>＋ Nieuwe slide</b> om te beginnen.</div>`;
     return;
   }
+  const selEl=selectedElement();
+  if(selEl){inspector.innerHTML=elementInspectorHtml(s,selEl);return;}
+  const part=selectedPart();
+  if(part){inspector.innerHTML=partInspectorHtml(s,part);return;}
+  if(state.selectedEl)state.selectedEl=null;
   const t=TYPES[s.type]||{name:s.type,desc:'Onbekend slidetype',fields:[]};
   const idx=selectedIndex();
   const today=todayString();
+  const els=Array.isArray(s.elements)?s.elements:[];
   inspector.innerHTML=`
     <div class="insp-head">
       <div class="insp-type">${sketchHtml(s.type)}<div><strong>${esc(t.name)}</strong><span>Slide ${idx+1} · ${esc(t.desc)}</span></div></div>
@@ -930,6 +1375,14 @@ function renderInspector(){
     <div class="section">
       <h3>Inhoud</h3>
       ${t.fields.map(f=>fieldHtml(f,s)).join('')}
+    </div>
+    <div class="section">
+      <h3>Tekst en afbeeldingen op de slide</h3>
+      ${els.length?`<div style="display:flex;flex-direction:column;gap:.35rem;margin-bottom:.7rem">${els.map(el=>`<button class="btn btn-light btn-sm" style="justify-content:flex-start;font-weight:700" data-act="el-select" data-id="${esc(el.id)}">${el.kind==='image'?'▣ '+esc(fileName(el.src)||'Afbeelding'):'T '+esc(String(el.text||'Tekst').split('\n')[0].slice(0,40))}</button>`).join('')}</div>`:'<p class="hint" style="font-size:.76rem;color:var(--muted);margin:0 0 .7rem">Nog niets extra. Voeg een tekstvak of afbeelding toe en sleep het naar de juiste plek.</p>'}
+      <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+        <button class="btn btn-navy btn-sm" data-act="add-text">＋ Tekst</button>
+        <button class="btn btn-navy btn-sm" data-act="add-image">＋ Afbeelding</button>
+      </div>
     </div>
     <div class="section">
       <h3>Weergave</h3>
@@ -1024,6 +1477,9 @@ function setImageField(key,path){
 document.addEventListener('click',async e=>{
   const btn=e.target.closest('[data-act]');if(!btn||btn.disabled)return;
   const act=btn.dataset.act;const s=selected();const idx=selectedIndex();
+  if(act.startsWith('el-')){if(act==='el-pick')pickElementImage();else elementAction(act,btn);return;}
+  if(act==='add-text'){$('#btn-add-text').click();return;}
+  if(act==='add-image'){$('#btn-add-image').click();return;}
   if(act==='pick-image'){
     const path=await openImagePicker(s?.[btn.dataset.key]);
     if(path)setImageField(btn.dataset.key,path);
@@ -1088,8 +1544,15 @@ document.addEventListener('keydown',e=>{
   if(mod&&e.key.toLowerCase()==='z'&&!e.shiftKey){e.preventDefault();undo();return;}
   if(mod&&(e.key.toLowerCase()==='y'||(e.key.toLowerCase()==='z'&&e.shiftKey))){e.preventDefault();redo();return;}
   if(mod&&e.key.toLowerCase()==='s'){e.preventDefault();saveDraft();toast('Je wijzigingen worden automatisch bewaard. Klik op Publiceren om ze op het scherm te zetten.');return;}
-  if(mod&&e.key.toLowerCase()==='d'){e.preventDefault();duplicateSlide();return;}
+  if(mod&&e.key.toLowerCase()==='d'){e.preventDefault();if(selectedPart())return;if(selectedElement())elementAction('el-dup',{dataset:{}});else duplicateSlide();return;}
   if(inField)return;
+  if(selectedElement()||selectedPart()){
+    const step=e.shiftKey?2:0.5;
+    const moves={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]};
+    if(moves[e.key]){e.preventDefault();nudgeElement(...moves[e.key]);return;}
+    if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();if(selectedElement())elementAction('el-del',{dataset:{}});return;}
+    if(e.key==='Escape'){elementAction('el-deselect',{dataset:{}});return;}
+  }
   if(e.key==='ArrowUp'||e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();$('#btn-prev').click();}
   else if(e.key==='ArrowDown'||e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();$('#btn-next').click();}
   else if(e.key==='Delete'||e.key==='Backspace'){if(selected()){e.preventDefault();deleteSlide();}}
