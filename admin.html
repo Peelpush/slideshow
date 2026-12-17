@@ -8,7 +8,7 @@
 <link rel="icon" href="images/peelpush-logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700;1,900&family=Anton&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!--
 ====================================================================
 VC PEELPUSH KANTINESCHERM — BEHEERPAGINA
@@ -109,15 +109,29 @@ button{cursor:pointer}
 .preview-box iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0}
 /* Bewerklaag: sleepkaders boven het voorbeeld */
 .edit-layer{position:absolute;inset:0;z-index:3;touch-action:none}
-.eb{position:absolute;cursor:move;border:1px dashed rgba(255,255,255,.55);border-radius:2px;outline:1px dashed rgba(0,0,0,.35);outline-offset:-2px}
-.eb:hover{border:1px solid var(--gold)}
+.eb{position:absolute;cursor:move;border:1px dashed transparent;border-radius:2px}
+.eb:hover{border:1px solid var(--gold);box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.edit-layer.show-frames .eb:not(.part){border:1px dashed rgba(255,255,255,.55);outline:1px dashed rgba(0,0,0,.35);outline-offset:-2px}
 .eb.sel{border:2px solid var(--gold);outline:none;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
 .eb .hd{position:absolute;width:12px;height:12px;background:#fff;border:2px solid var(--navy);border-radius:3px;display:none;z-index:2}
 .eb.sel .hd{display:block}
 .eb .hd[data-h="nw"]{left:-7px;top:-7px;cursor:nwse-resize}.eb .hd[data-h="ne"]{right:-7px;top:-7px;cursor:nesw-resize}
 .eb .hd[data-h="sw"]{left:-7px;bottom:-7px;cursor:nesw-resize}.eb .hd[data-h="se"]{right:-7px;bottom:-7px;cursor:nwse-resize}
 .eb .hd[data-h="w"]{left:-7px;top:calc(50% - 6px);cursor:ew-resize}.eb .hd[data-h="e"]{right:-7px;top:calc(50% - 6px);cursor:ew-resize}
-.eb.text .hd[data-h="nw"],.eb.text .hd[data-h="ne"],.eb.text .hd[data-h="sw"],.eb.text .hd[data-h="se"]{display:none}
+.eb .hd[data-h="n"]{top:-7px;left:calc(50% - 6px);cursor:ns-resize}.eb .hd[data-h="s"]{bottom:-7px;left:calc(50% - 6px);cursor:ns-resize}
+.eb .hd.rot{top:-34px;left:calc(50% - 8px);width:16px;height:16px;border-radius:50%;background:var(--gold);cursor:grab}
+.eb .hd.rot::after{content:"";position:absolute;left:5px;top:14px;width:2px;height:16px;background:var(--gold)}
+.eb[data-kind="text"] .hd[data-h="nw"],.eb[data-kind="text"] .hd[data-h="ne"],.eb[data-kind="text"] .hd[data-h="sw"],.eb[data-kind="text"] .hd[data-h="se"],
+.eb[data-kind="text"] .hd[data-h="n"],.eb[data-kind="text"] .hd[data-h="s"]{display:none}
+
+.color-row{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.color-input{width:38px;height:32px;padding:2px;border:2px solid var(--line-strong);border-radius:8px;background:#fff;cursor:pointer}
+.color-input.on{border-color:var(--navy)}
+.range{width:100%;accent-color:var(--navy)}
+.range-row{display:flex;align-items:center;gap:.6rem}
+.range-row output{min-width:3.2rem;text-align:right;font-weight:700;font-size:.8rem;color:var(--muted)}
+.type-card.featured{border:2px solid var(--gold);background:#fffbea}
+.type-card.featured strong::after{content:"AANRADER VOOR EIGEN ONTWERPEN";display:block;font-size:.6rem;letter-spacing:.8px;color:var(--gold-deep);margin-top:.2rem}
 .eb .tag{position:absolute;left:-2px;top:-22px;background:var(--gold);color:var(--navy-deep);font-size:10px;font-weight:900;letter-spacing:.5px;padding:2px 6px;border-radius:4px;white-space:nowrap;display:none}
 .eb.sel .tag{display:block}
 .inline-edit{position:absolute;z-index:6;resize:none;border:2px solid var(--gold);border-radius:4px;background:rgba(0,26,48,.92);outline:none;font-family:var(--font);line-height:1.12;padding:0;margin:0;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.4)}
@@ -129,6 +143,8 @@ button{cursor:pointer}
 .guide{position:absolute;background:#ff3d9a;pointer-events:none;z-index:4;display:none}
 .guide.v{top:0;bottom:0;width:1px;left:50%}
 .guide.h{left:0;right:0;height:1px;top:50%}
+.guide.v2{top:0;bottom:0;width:1px}
+.guide.h2{left:0;right:0;height:1px}
 .canvas-tools{display:flex;align-items:center;gap:.5rem;padding-bottom:.8rem;flex-wrap:wrap}
 .canvas-tools .hint{color:var(--muted);font-size:.76rem;font-weight:600;margin-left:.4rem}
 .tool-btn{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--line-strong);background:#fff;border-radius:10px;padding:.5rem .8rem;font-weight:800;font-size:.82rem}
@@ -307,12 +323,14 @@ body{overflow:auto;height:auto}
     <div class="canvas-tools">
       <button class="tool-btn" id="btn-add-text" title="Tekstvak toevoegen (T)"><span class="ic">T</span>Tekst</button>
       <button class="tool-btn" id="btn-add-image" title="Afbeelding toevoegen"><span class="ic">▣</span>Afbeelding</button>
-      <span class="hint">Alles op de slide is te verslepen · hoekjes = groter/kleiner · dubbelklik op tekst = typen</span>
+      <button class="tool-btn" id="btn-add-shape" title="Vorm toevoegen (vlak, balk, cirkel)"><span class="ic">■</span>Vorm</button>
+      <label class="check" style="font-size:.76rem;margin-left:.3rem" title="Laat de randen van alle tekstvakken, afbeeldingen en vormen zien"><input type="checkbox" id="toggle-frames"> Kaders tonen</label>
+      <span class="hint">Slepen = verplaatsen · hoekjes = groter/kleiner · bolletje = draaien · dubbelklik op tekst = typen · Ctrl+C / Ctrl+V = kopiëren</span>
     </div>
     <div class="preview-area" id="preview-area">
       <div class="preview-box" id="preview-box">
         <div class="preview-clip"><iframe id="preview-frame" title="Voorbeeld van de slide" src="index.html?preview=slide"></iframe></div>
-        <div class="edit-layer" id="edit-layer"><div class="guide v" id="guide-v"></div><div class="guide h" id="guide-h"></div></div>
+        <div class="edit-layer" id="edit-layer"><div class="guide v" id="guide-v"></div><div class="guide h" id="guide-h"></div><div class="guide v2" id="guide-v2"></div><div class="guide h2" id="guide-h2"></div></div>
       </div>
     </div>
     <div class="canvas-bar">
@@ -473,12 +491,15 @@ const TYPES={
       {key:'caption',label:'Onderschrift (optioneel)',type:'text'}],
     defaults:{image:'',fit:'contain',caption:''}}
 };
-TYPES.vrij={name:'Lege slide',desc:'Alleen de achtergrond: zet zelf tekst en afbeeldingen neer, zoals in PowerPoint.',
-  sketch:[[24,30,52,12,'g'],[30,48,40,5,'w'],[62,58,24,30,'i']],
+TYPES.vrij={name:'Vrije slide',desc:'Leeg canvas: zet tekst, afbeeldingen en vormen precies waar je wilt, zoals in PowerPoint of Canva.',
+  sketch:[[6,10,30,10,'g'],[6,26,40,12,'g'],[6,60,36,16,'q'],[54,14,40,74,'i']],
   fields:[
-    {key:'strokes',label:'Gele verfstrepen tonen',type:'checkbox',def:false},
-    {type:'info',text:'Gebruik de knoppen “Tekst” en “Afbeelding” boven het voorbeeld en sleep alles op de juiste plek. Dit werkt trouwens op élke slide.'}],
-  defaults:{strokes:false}};
+    {key:'bg',label:'Achtergrond',type:'select',options:[['gradient','Peelpush-blauw (verloop)'],['color','Effen kleur'],['image','Afbeelding over het hele scherm']]},
+    {key:'bgColor',label:'Achtergrondkleur',type:'color',showIf:['bg','color']},
+    {key:'bgImage',label:'Achtergrondafbeelding',type:'image',showIf:['bg','image'],hint:'Vult het hele scherm; randen kunnen wegvallen. Liefst 1920 × 1080.'},
+    {key:'strokes',label:'Gele verfstrepen in de hoeken',type:'checkbox',def:false},
+    {type:'info',text:'Gebruik “Tekst”, “Afbeelding” en “Vorm” boven het voorbeeld. Alles kun je verslepen, vergroten, draaien en over elkaar leggen. Tip: de gele verfstreep staat ook in de afbeeldingen (verfstreep.png).'}],
+  defaults:{bg:'gradient',bgColor:'#002847',bgImage:'',strokes:false}};
 const TYPE_ORDER=['vrij','mededeling','evenement','foto','sponsor','logowand','speler','actie','afbeelding','cta','social','welkom','uitslagen-dames','uitslagen-heren-jeugd'];
 
 /* =====================================================================
@@ -568,8 +589,10 @@ function newSlide(type){
   return s;
 }
 function newElement(kind,src=''){
-  if(kind==='image')return{id:'e-'+uid().slice(2),kind:'image',x:35,y:22,w:30,src,frame:false,rounded:false,shadow:true};
-  return{id:'e-'+uid().slice(2),kind:'text',x:20,y:42,w:60,text:'Nieuwe tekst',size:72,color:'white',weight:800,upper:false,align:'center',bg:'none'};
+  const id='e-'+uid().slice(2);
+  if(kind==='image')return{id,kind:'image',x:35,y:22,w:30,src,frame:false,rounded:false,shadow:false};
+  if(kind==='shape')return{id,kind:'shape',shape:'rect',x:30,y:35,w:40,h:18,fill:'gold',radius:0};
+  return{id,kind:'text',x:20,y:42,w:60,text:'Nieuwe tekst',size:72,font:'montserrat',color:'white',weight:800,upper:false,align:'center',bg:'none'};
 }
 function slideLabel(s){
   const t=TYPES[s.type];
@@ -935,6 +958,7 @@ const editLayer=$('#edit-layer');
 const guideV=$('#guide-v'),guideH=$('#guide-h');
 const numv=(v,d=0)=>{const n=Number(v);return Number.isFinite(n)?n:d;};
 const round1=v=>Math.round(v*10)/10;
+const KIND_LABELS={text:'Tekst',image:'Afbeelding',shape:'Vorm'};
 const PART_LABELS={logo:'Logo',title:'Titel',image:'Afbeelding',copy:'Tekstblok',poster:'Poster',photo:'Foto',label:'Label',card:'Kaart',head:'Kop',content:'Inhoud',grid:'Kanalen'};
 const isPart=id=>typeof id==='string'&&id.startsWith('part:');
 function selectedPart(){
@@ -980,17 +1004,20 @@ function drawOverlay(){
     let b=editLayer.querySelector(`.eb[data-id="${CSS.escape(el.id)}"]`);
     if(!b){
       b=document.createElement('div');b.className='eb';b.dataset.id=el.id;
-      b.innerHTML='<span class="tag"></span>'+['nw','ne','sw','se','w','e'].map(h=>`<span class="hd" data-h="${h}"></span>`).join('');
+      b.innerHTML='<span class="tag"></span>'+['nw','n','ne','e','se','s','sw','w'].map(h=>`<span class="hd" data-h="${h}"></span>`).join('')+'<span class="hd rot" data-h="rot" title="Draaien"></span>';
       editLayer.append(b);
     }
+    const kind=el.kind||'text';
+    b.dataset.kind=kind;
     b.classList.toggle('sel',el.id===state.selectedEl);
-    b.classList.toggle('text',el.kind!=='image');
     b.style.zIndex=String(100+i);
-    b.querySelector('.tag').textContent=el.kind==='image'?'AFBEELDING':'TEKST';
-    b.title=el.kind==='image'?'Afbeelding — slepen om te verplaatsen, dubbelklik om te wisselen':'Tekst — slepen om te verplaatsen, dubbelklik om te typen';
+    b.querySelector('.tag').textContent=KIND_LABELS[kind].toUpperCase();
+    b.title=kind==='image'?'Afbeelding — slepen = verplaatsen, hoekjes = vergroten, zijkanten = bijsnijden':kind==='shape'?'Vorm — slepen = verplaatsen, grepen = grootte':'Tekst — slepen = verplaatsen, dubbelklik = typen';
+    const rot=numv(el.rot);
+    b.style.transform=rot?`rotate(${rot}deg)`:'';
     const r=state.rects[el.id];
-    if(drag&&drag.id===el.id){if(r&&el.kind!=='image')b.style.height=r.h+'%';return;}
-    const box=r||{x:numv(el.x),y:numv(el.y),w:numv(el.w,30),h:el.kind==='image'?15:8};
+    if(drag&&drag.id===el.id){if(r&&kind==='text'&&drag.handle!=='rot')b.style.height=r.h+'%';return;}
+    const box=r||{x:numv(el.x),y:numv(el.y),w:numv(el.w,30),h:numv(el.h,0)||(kind==='image'?15:8)};
     b.style.left=box.x+'%';b.style.top=box.y+'%';b.style.width=box.w+'%';b.style.height=box.h+'%';
   });
 }
@@ -1001,9 +1028,32 @@ function selectElement(id,{focusText=false}={}){
   if(focusText)setTimeout(()=>{const t=inspector.querySelector('[data-ekey="text"]');if(t){t.focus();t.select();}},30);
 }
 let moveFrame=0;
-function postMove(id,x,y,w){
+function postMove(msg){
   cancelAnimationFrame(moveFrame);
-  moveFrame=requestAnimationFrame(()=>frame.contentWindow?.postMessage({type:'peelpush-move',id,x,y,w},'*'));
+  moveFrame=requestAnimationFrame(()=>frame.contentWindow?.postMessage(Object.assign({type:'peelpush-move'},msg),'*'));
+}
+/* Hulplijnen: roze lijn op de plek waar een element vastklikt. */
+const guideV2=$('#guide-v2'),guideH2=$('#guide-h2');
+function showGuides(vx,hy){
+  guideV.style.display='none';guideH.style.display='none';
+  guideV2.style.display=vx==null?'none':'block';if(vx!=null)guideV2.style.left=vx+'%';
+  guideH2.style.display=hy==null?'none':'block';if(hy!=null)guideH2.style.top=hy+'%';
+}
+/* Lijnen om op uit te lijnen: randen en midden van de slide en van alle andere elementen. */
+function snapLines(exceptId){
+  const v=[0,50,100],h=[0,50,100];
+  Object.entries(state.rects).forEach(([id,r])=>{
+    if(id===exceptId)return;
+    v.push(r.x,r.x+r.w/2,r.x+r.w);h.push(r.y,r.y+r.h/2,r.y+r.h);
+  });
+  return{v,h};
+}
+function snapAxis(pos,size,lines,thr){
+  let best=null;
+  [[0,0],[size/2,1],[size,2]].forEach(([off])=>{
+    lines.forEach(l=>{const d=Math.abs(pos+off-l);if(d<thr&&(!best||d<best.d))best={d,pos:l-off,line:l};});
+  });
+  return best;
 }
 editLayer.addEventListener('pointerdown',e=>{
   if(e.button!==0)return;
@@ -1023,9 +1073,10 @@ editLayer.addEventListener('pointerdown',e=>{
   const el=currentElements().find(x=>x.id===b.dataset.id);if(!el)return;
   if(state.selectedEl!==el.id)selectElement(el.id);
   const L=editLayer.getBoundingClientRect();
-  const r=state.rects[el.id]||{x:numv(el.x),y:numv(el.y),w:numv(el.w,30),h:el.kind==='image'?15:8};
-  drag={id:el.id,kind:el.kind,handle:e.target.dataset.h||null,px:e.clientX,py:e.clientY,W:L.width,H:L.height,
-    x:numv(el.x),y:numv(el.y),w:numv(el.w,30),h:r.h,moved:false,box:b};
+  const r=state.rects[el.id]||{x:numv(el.x),y:numv(el.y),w:numv(el.w,30),h:numv(el.h,0)||(el.kind==='image'?15:8)};
+  drag={id:el.id,kind:el.kind||'text',handle:e.target.dataset.h||null,px:e.clientX,py:e.clientY,W:L.width,H:L.height,L,
+    x:numv(el.x),y:numv(el.y),w:numv(el.w,30),h:r.h,hadH:numv(el.h,0)>0,rot:numv(el.rot),
+    cx:r.x+r.w/2,cy:r.y+r.h/2,lines:snapLines(el.id),moved:false,box:b};
   b.setPointerCapture(e.pointerId);
 });
 editLayer.addEventListener('pointermove',e=>{
@@ -1041,8 +1092,10 @@ editLayer.addEventListener('pointermove',e=>{
       k=Math.max(0.15,(r.w+sx*dx)/r.w);
       mx=(r.w*k-r.w)/2*sx;my=(r.h*k-r.h)/2*sy;
     }else if(!e.altKey){
-      if(Math.abs(r.x+r.w/2+mx-50)<1.2){mx=50-r.w/2-r.x;guideV.style.display='block';}else guideV.style.display='none';
-      if(Math.abs(r.y+r.h/2+my-50)<1.6){my=50-r.h/2-r.y;guideH.style.display='block';}else guideH.style.display='none';
+      let gv=null,gh=null;
+      if(Math.abs(r.x+r.w/2+mx-50)<1.2){mx=50-r.w/2-r.x;gv=50;}
+      if(Math.abs(r.y+r.h/2+my-50)<1.6){my=50-r.h/2-r.y;gh=50;}
+      showGuides(gv,gh);
     }
     const nw=r.w*k,nh=r.h*k,cx=r.x+r.w/2+mx,cy=r.y+r.h/2+my;
     Object.assign(drag.box.style,{left:(cx-nw/2)+'%',top:(cy-nh/2)+'%',width:nw+'%',height:nh+'%'});
@@ -1051,38 +1104,49 @@ editLayer.addEventListener('pointermove',e=>{
     moveFrame=requestAnimationFrame(()=>frame.contentWindow?.postMessage({type:'peelpush-move',part:drag?.name,x:drag?.nx,y:drag?.ny,s:drag?.ns},'*'));
     return;
   }
-  let {x,y,w}=drag,h=drag.h;
-  const scaleH=nw=>drag.kind==='image'?drag.h*nw/drag.w:drag.h;
-  const hd=drag.handle;
-  let snapV=false,snapH=false;
+  const b=drag.box,hd=drag.handle;
+  if(hd==='rot'){
+    const cx=drag.L.left+drag.cx/100*drag.W,cy=drag.L.top+drag.cy/100*drag.H;
+    let a=Math.atan2(e.clientY-cy,e.clientX-cx)*180/Math.PI+90;
+    a=((a+180)%360+360)%360-180;
+    if(!e.altKey){const sn=Math.round(a/15)*15;if(Math.abs(a-sn)<4)a=sn;}
+    drag.nrot=Math.round(a);
+    b.style.transform=drag.nrot?`rotate(${drag.nrot}deg)`:'';
+    postMove({id:drag.id,rot:drag.nrot});
+    return;
+  }
+  let x=drag.x,y=drag.y,w=drag.w,h=drag.h;
+  const kind=drag.kind;
+  let gv=null,gh=null;
   if(!hd){
     x+=dx;y+=dy;
     if(!e.altKey){
-      if(Math.abs(x+w/2-50)<1.2){x=50-w/2;snapV=true;}
-      if(Math.abs(y+h/2-50)<1.6){y=50-h/2;snapH=true;}
-      if(Math.abs(x)<1)x=0;if(Math.abs(x+w-100)<1)x=100-w;
-      if(Math.abs(y)<1.2)y=0;if(Math.abs(y+h-100)<1.2)y=100-h;
+      const sx=snapAxis(x,w,drag.lines.v,0.7);if(sx){x=sx.pos;gv=sx.line;}
+      const sy=snapAxis(y,h,drag.lines.h,1.2);if(sy){y=sy.pos;gh=sy.line;}
     }
   }else{
-    if(hd==='e'||hd==='se'||hd==='ne')w=Math.max(3,drag.w+dx);
-    else w=Math.max(3,drag.w-dx);
-    if(hd==='w'||hd==='sw'||hd==='nw')x=drag.x+(drag.w-w);
-    h=scaleH(w);
-    if(hd==='ne'||hd==='nw')y=drag.y+(drag.h-h);
-    if(!e.altKey&&Math.abs(x+w/2-50)<0.8&&(hd==='e'||hd==='w')){snapV=true;}
+    const corner=hd.length===2;
+    if(hd.includes('e'))w=Math.max(1,drag.w+dx);
+    if(hd.includes('w')){w=Math.max(1,drag.w-dx);x=drag.x+drag.w-w;}
+    if(kind!=='text'){
+      if(hd.includes('s'))h=Math.max(1,drag.h+dy);
+      if(hd.includes('n')){h=Math.max(1,drag.h-dy);y=drag.y+drag.h-h;}
+      // Afbeeldingen schalen met de hoekjes in verhouding; vormen alleen met Shift.
+      if(corner&&(kind==='image'||e.shiftKey)){h=drag.h*w/drag.w;if(hd.includes('n'))y=drag.y+drag.h-h;}
+    }
   }
-  guideV.style.display=snapV?'block':'none';
-  guideH.style.display=snapH?'block':'none';
-  drag.nx=round1(x);drag.ny=round1(y);drag.nw=round1(w);
-  const b=drag.box;
+  showGuides(gv,gh);
+  drag.nx=round1(x);drag.ny=round1(y);drag.nw=round1(w);drag.nh=round1(h);
+  // Vormen hebben altijd een hoogte; bij afbeeldingen ontstaat die pas bij bijsnijden (zijgrepen).
+  drag.setH=kind==='shape'||(kind==='image'&&(drag.hadH||(hd&&hd.length===1)));
   b.style.left=drag.nx+'%';b.style.top=drag.ny+'%';b.style.width=drag.nw+'%';
-  if(drag.kind==='image')b.style.height=h+'%';
-  postMove(drag.id,drag.nx,drag.ny,drag.nw);
+  if(kind!=='text')b.style.height=h+'%';
+  postMove({id:drag.id,x:drag.nx,y:drag.ny,w:drag.nw,h:drag.setH?drag.nh:null});
 });
 function endDrag(){
   if(!drag)return;
   const d=drag;drag=null;
-  guideV.style.display='none';guideH.style.display='none';
+  showGuides(null,null);
   if(!d.moved)return;
   const s=selected();
   if(d.kind==='part'){
@@ -1091,7 +1155,11 @@ function endDrag(){
     return;
   }
   const el=currentElements().find(x=>x.id===d.id);if(!el)return;
-  change(()=>{el.x=d.nx;el.y=d.ny;el.w=d.nw;},{discrete:true,thumbs:[s.id]});
+  if(d.handle==='rot'){
+    change(()=>{if(d.nrot)el.rot=d.nrot;else delete el.rot;},{discrete:true,thumbs:[s.id]});
+  }else{
+    change(()=>{el.x=d.nx;el.y=d.ny;el.w=d.nw;if(d.setH)el.h=d.nh;},{discrete:true,thumbs:[s.id]});
+  }
   renderInspectorKeepScroll();
 }
 editLayer.addEventListener('pointerup',endDrag);
@@ -1104,7 +1172,8 @@ editLayer.addEventListener('dblclick',e=>{
   else if(el?.kind==='image')inspector.querySelector('[data-act="el-pick"]')?.click();
 });
 /* Direct in het tekstvak op de slide typen (zoals in PowerPoint). */
-const INLINE_COLORS={gold:'#fdc300',white:'#ffffff',muted:'rgba(255,255,255,.74)',navy:'#ffffff'};
+const INLINE_COLORS={gold:'#fdc300',white:'#ffffff',muted:'rgba(255,255,255,.74)',navy:'#ffffff',blue:'#ffffff'};
+const INLINE_FONTS={montserrat:'var(--font)',anton:"'Anton',Impact,sans-serif",oswald:"'Oswald','Arial Narrow',sans-serif"};
 function startInlineEdit(el){
   if(state.selectedEl!==el.id)selectElement(el.id);
   editLayer.querySelector('.inline-edit')?.blur();
@@ -1116,7 +1185,9 @@ function startInlineEdit(el){
   ta.value=el.text??'';
   Object.assign(ta.style,{left:b.style.left,top:b.style.top,width:b.style.width,minHeight:b.style.height,
     fontSize:fs+'px',fontWeight:String(numv(el.weight,800)),textAlign:el.align||'left',
-    color:INLINE_COLORS[el.color]||'#fff',textTransform:el.upper?'uppercase':'none',
+    color:/^#/.test(el.color||'')?el.color:(INLINE_COLORS[el.color]||'#fff'),textTransform:el.upper?'uppercase':'none',
+    fontFamily:INLINE_FONTS[el.font]||'var(--font)',fontStyle:el.italic?'italic':'normal',
+    letterSpacing:el.spacing?numv(el.spacing)/100+'em':'normal',lineHeight:String(numv(el.lh,1.12)),
     padding:el.bg&&el.bg!=='none'?`${fs*.35}px ${fs*.65}px`:'0'});
   const fit=()=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+'px';};
   ta.addEventListener('input',()=>{
@@ -1135,14 +1206,41 @@ function startInlineEdit(el){
   fit();ta.focus();ta.select();
 }
 
-function addElement(el){
+function addElement(el,{edit=true}={}){
   const s=selected();
   if(!s){toast('Maak of kies eerst een slide.','warn');return;}
   change(()=>{if(!Array.isArray(s.elements))s.elements=[];s.elements.push(el);},{discrete:true,thumbs:[s.id]});
   selectElement(el.id);
-  if(el.kind==='text')setTimeout(()=>startInlineEdit(el),120);
+  if(edit&&el.kind==='text')setTimeout(()=>startInlineEdit(el),120);
 }
 $('#btn-add-text').onclick=()=>addElement(newElement('text'));
+$('#btn-add-shape').onclick=()=>addElement(newElement('shape'));
+$('#toggle-frames').onchange=e=>{editLayer.classList.toggle('show-frames',e.target.checked);store.set('peelpush-admin-frames',e.target.checked);};
+if(store.get('peelpush-admin-frames')){$('#toggle-frames').checked=true;editLayer.classList.add('show-frames');}
+/* Kopiëren en plakken van tekstvakken, afbeeldingen en vormen (ook naar een andere slide). */
+const CLIP_PREFIX='peelpush-element:';
+document.addEventListener('copy',e=>{
+  if(e.target.closest?.('input,textarea')||modalStack.length)return;
+  const el=selectedElement();if(!el)return;
+  e.preventDefault();
+  e.clipboardData.setData('text/plain',CLIP_PREFIX+JSON.stringify(el));
+  store.set('peelpush-admin-clip',el);
+  toast((KIND_LABELS[el.kind||'text'])+' gekopieerd. Plak met Ctrl+V, ook op een andere slide.');
+});
+document.addEventListener('cut',e=>{
+  if(e.target.closest?.('input,textarea')||modalStack.length)return;
+  const el=selectedElement();if(!el)return;
+  e.preventDefault();
+  e.clipboardData.setData('text/plain',CLIP_PREFIX+JSON.stringify(el));
+  elementAction('el-del',{dataset:{}});
+});
+function pasteElement(data){
+  const s=selected();if(!s)return;
+  const copy=Object.assign(clone(data),{id:'e-'+uid().slice(2)});
+  // Op dezelfde slide een stukje verschoven, op een andere slide op dezelfde plek.
+  if(currentElements().some(x=>x.x===copy.x&&x.y===copy.y)){copy.x=numv(copy.x)+2;copy.y=numv(copy.y)+2;}
+  addElement(copy,{edit:false});
+}
 $('#btn-add-image').onclick=async()=>{
   if(!selected()){toast('Maak of kies eerst een slide.','warn');return;}
   const path=await openImagePicker(null);
@@ -1173,6 +1271,13 @@ function elementAction(act,btn){
     const j=act==='el-front'?i+1:i-1;
     if(j<0||j>=list.length)return;
     change(()=>{[list[i],list[j]]=[list[j],list[i]];},{discrete:true,thumbs:[s.id]});done();
+  }else if(act==='el-top'||act==='el-bottom'){
+    change(()=>{list.splice(i,1);if(act==='el-top')list.push(el);else list.unshift(el);},{discrete:true,thumbs:[s.id]});done();
+  }else if(act==='el-uncrop'){
+    change(()=>{delete el.h;},{discrete:true,thumbs:[s.id]});done();
+  }else if(act==='el-rot'){
+    const st=Number(btn.dataset.step);
+    change(()=>{const r=st===0?0:Math.round(numv(el.rot)+st);if(r)el.rot=((r+180)%360+360)%360-180;else delete el.rot;},{discrete:true,thumbs:[s.id]});done();
   }else if(act==='el-set'){
     const k=btn.dataset.k;let v=btn.dataset.v;
     if(['weight'].includes(k))v=Number(v);
@@ -1231,66 +1336,117 @@ $('#inspector').addEventListener('input',e=>{
 });
 function elementInspectorHtml(s,el){
   const idx=selectedIndex();
+  const kind=el.kind||'text';
   const seg=(k,opts,cur)=>`<div class="seg">${opts.map(([v,l])=>`<button data-act="el-set" data-k="${k}" data-v="${v}" class="${String(cur)===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
-  const sw=(k,opts,cur)=>`<div class="swatches">${opts.map(([v,c,l])=>`<button class="swatch ${v==='none'?'none':''} ${cur===v?'on':''}" style="${v==='none'?'':`background:${c}`}" data-act="el-set" data-k="${k}" data-v="${v}" title="${l}" aria-label="${l}"></button>`).join('')}</div>`;
-  const isImg=el.kind==='image';
-  const body=isImg?`
+  // Kleurvakjes + een eigen kleur kiezen (kleurenkiezer).
+  const colors=(k,opts,cur,withNone)=>{
+    const custom=/^#/.test(cur||'');
+    return `<div class="color-row">${withNone?`<button class="swatch none ${!cur||cur==='none'?'on':''}" data-act="el-set" data-k="${k}" data-v="none" title="Geen" aria-label="Geen"></button>`:''}${opts.map(([v,c,l])=>`<button class="swatch ${cur===v?'on':''}" style="background:${c}" data-act="el-set" data-k="${k}" data-v="${v}" title="${l}" aria-label="${l}"></button>`).join('')}
+      <input type="color" class="color-input ${custom?'on':''}" data-ekey="${k}" value="${custom?esc(cur):'#ffffff'}" title="Eigen kleur kiezen" aria-label="Eigen kleur"></div>`;
+  };
+  const PAL=[['gold','#fdc300','Peelpush-geel'],['white','#ffffff','Wit'],['muted','#b9c3cc','Lichtgrijs'],['blue','#0c3a63','Blauw'],['navy','#001a30','Donkerblauw']];
+  const range=(k,min,max,step,val,unit,scale=1)=>`<div class="range-row"><input class="range" type="range" min="${min}" max="${max}" step="${step}" value="${val}" data-ekey="${k}" data-scale="${scale}" oninput="this.nextElementSibling.textContent=this.value+'${unit}'"><output>${val}${unit}</output></div>`;
+  let body='';
+  if(kind==='image'){
+    body=`
     <div class="section"><h3>Afbeelding</h3>
       <div class="field"><div class="img-field">
         <div class="img-thumb">${el.src?`<img src="${esc(resolveImg(el.src))}" alt="">`:'<span class="none">Geen afbeelding</span>'}</div>
         <div><div class="img-name">${el.src?esc(fileName(el.src)):'Nog niets gekozen'}${state.pending[el.src]?'<span class="new">NIEUW</span>':''}</div>
         <div class="img-actions"><button class="btn btn-navy btn-sm" data-act="el-pick">Andere afbeelding…</button></div></div>
       </div></div>
+      <div class="field"><div class="hint" style="font-size:.74rem;color:var(--muted);line-height:1.45">Hoekjes = groter/kleiner (verhouding blijft). Zijkanten = bijsnijden.</div>
+        ${numv(el.h,0)>0?'<button class="btn btn-light btn-sm" style="margin-top:.5rem" data-act="el-uncrop">✂ Bijsnijden opheffen</button>':''}</div>
       <div class="field"><label class="check"><input type="checkbox" data-ekey="shadow" ${el.shadow?'checked':''}> Schaduw</label></div>
       <div class="field"><label class="check"><input type="checkbox" data-ekey="rounded" ${el.rounded?'checked':''}> Afgeronde hoeken</label></div>
       <div class="field"><label class="check"><input type="checkbox" data-ekey="frame" ${el.frame?'checked':''}> Gele rand</label></div>
-    </div>`:`
+    </div>`;
+  }else if(kind==='shape'){
+    body=`
+    <div class="section"><h3>Vorm</h3>
+      <div class="field"><label class="lbl">Soort</label>${seg('shape',[['rect','Rechthoek'],['slant','Schuin vlak'],['ellipse','Cirkel / ovaal']],el.shape||'rect')}</div>
+      <div class="field"><label class="lbl">Kleur</label>${colors('fill',PAL,el.fill||'gold',false)}</div>
+      ${(el.shape||'rect')==='rect'?`<div class="field"><label class="lbl">Afgeronde hoeken</label>${range('radius',0,120,2,numv(el.radius,0),' px')}</div>`:''}
+      ${el.shape==='slant'?`<div class="field"><label class="lbl">Schuinte</label>${range('slant',0,45,1,numv(el.slant,12),' %')}</div>`:''}
+      <div class="field"><label class="check"><input type="checkbox" data-ekey="shadow" ${el.shadow?'checked':''}> Schaduw</label></div>
+      <div class="hint" style="font-size:.72rem;color:var(--muted)">Houd Shift ingedrukt bij een hoekje om de verhouding te behouden.</div>
+    </div>`;
+  }else{
+    body=`
     <div class="section"><h3>Tekst</h3>
-      <div class="field"><textarea class="textarea" rows="3" data-ekey="text" aria-label="Tekst">${esc(el.text??'')}</textarea><div class="hint">Enter = nieuwe regel. Je kunt ook dubbelklikken op het tekstvak in het voorbeeld en daar direct typen.</div></div>
+      <div class="field"><textarea class="textarea" rows="3" data-ekey="text" aria-label="Tekst">${esc(el.text??'')}</textarea><div class="hint">Enter = nieuwe regel. Of dubbelklik op het tekstvak in het voorbeeld en typ daar.</div></div>
+      <div class="field"><label class="lbl">Lettertype</label>${seg('font',[['montserrat','Montserrat'],['anton','ANTON'],['oswald','Oswald']],el.font||'montserrat')}
+        <div class="hint">Anton is smal en extra vet, ideaal voor grote koppen.</div></div>
       <div class="field"><label class="lbl">Lettergrootte</label>
         <div class="stepper"><button class="btn btn-light btn-sm" data-act="el-size" data-step="-8" aria-label="Kleiner">A−</button>
         <input class="input" type="number" min="12" max="400" data-ekey="size" value="${esc(numv(el.size,64))}" aria-label="Lettergrootte">
         <button class="btn btn-light btn-sm" data-act="el-size" data-step="8" aria-label="Groter">A+</button></div></div>
-      <div class="field"><label class="lbl">Kleur</label>${sw('color',[['gold','#fdc300','Geel'],['white','#ffffff','Wit'],['muted','#b9c3cc','Lichtgrijs'],['navy','#001a30','Donkerblauw']],el.color||'white')}</div>
+      <div class="field"><label class="lbl">Kleur</label>${colors('color',PAL,el.color||'white',false)}</div>
       <div class="field"><label class="lbl">Dikte</label>${seg('weight',[[500,'Normaal'],[700,'Vet'],[900,'Extra vet']],numv(el.weight,800)>=850?900:numv(el.weight,800)>=650?700:500)}</div>
       <div class="field"><label class="lbl">Uitlijning</label>${seg('align',[['left','Links'],['center','Midden'],['right','Rechts']],el.align||'left')}</div>
-      <div class="field"><label class="check"><input type="checkbox" data-ekey="upper" ${el.upper?'checked':''}> HOOFDLETTERS</label></div>
-      <div class="field"><label class="lbl">Achtergrondvlak</label>${sw('bg',[['none','','Geen'],['gold','#fdc300','Geel'],['navy','#001a30','Donkerblauw'],['white','#ffffff','Wit']],el.bg||'none')}
-        <div class="hint">Tip: geel vlak + donkerblauwe tekst valt het meest op.</div></div>
+      <div class="field" style="display:flex;gap:1.2rem;flex-wrap:wrap">
+        <label class="check"><input type="checkbox" data-ekey="upper" ${el.upper?'checked':''}> HOOFDLETTERS</label>
+        <label class="check"><input type="checkbox" data-ekey="italic" ${el.italic?'checked':''}> <i>Schuin</i></label>
+        <label class="check"><input type="checkbox" data-ekey="shadow" ${(el.shadow===undefined?(!el.bg||el.bg==='none'):el.shadow)?'checked':''}> Schaduw</label>
+      </div>
+      <div class="field"><label class="lbl">Letterafstand</label>${range('spacing',-10,40,1,numv(el.spacing,0),'')}</div>
+      <div class="field"><label class="lbl">Regelafstand</label>${range('lh',0.8,2,0.05,numv(el.lh,1.12),'')}</div>
+      <div class="field"><label class="lbl">Achtergrondvlak</label>${colors('bg',[['gold','#fdc300','Geel'],['white','#ffffff','Wit'],['blue','#0c3a63','Blauw'],['navy','#001a30','Donkerblauw']],el.bg||'none',true)}
+        <div class="hint">Voor een vlak met een schuine kant: gebruik een Vorm (Schuin vlak) achter de tekst.</div></div>
     </div>`;
+  }
   return `
     <div class="insp-head">
       <button class="el-back" data-act="el-deselect">‹ Terug naar de slide</button>
-      <div class="insp-type"><div class="sk" style="display:grid;place-items:center;color:var(--gold);font-weight:900;font-size:1.3rem">${isImg?'▣':'T'}</div>
-        <div><strong>${isImg?'Afbeelding':'Tekstvak'}</strong><span>Op slide ${idx+1} · sleep in het voorbeeld om te verplaatsen</span></div></div>
+      <div class="insp-type"><div class="sk" style="display:grid;place-items:center;color:var(--gold);font-weight:900;font-size:1.3rem">${kind==='image'?'▣':kind==='shape'?'■':'T'}</div>
+        <div><strong>${KIND_LABELS[kind]}</strong><span>Op slide ${idx+1} · sleep in het voorbeeld om te verplaatsen</span></div></div>
       <div class="insp-actions">
-        <button class="btn btn-light btn-sm" data-act="el-front" title="Over andere elementen heen leggen">⬆ Naar voren</button>
-        <button class="btn btn-light btn-sm" data-act="el-backz" title="Onder andere elementen leggen">⬇ Naar achteren</button>
-        <button class="btn btn-light btn-sm" data-act="el-dup">⧉ Dupliceren</button>
+        <button class="btn btn-light btn-sm" data-act="el-front" title="Eén laag naar voren">⬆ Naar voren</button>
+        <button class="btn btn-light btn-sm" data-act="el-backz" title="Eén laag naar achteren">⬇ Naar achteren</button>
+        <button class="btn btn-light btn-sm" data-act="el-top" title="Helemaal bovenop">⤒ Bovenop</button>
+        <button class="btn btn-light btn-sm" data-act="el-bottom" title="Helemaal onderop">⤓ Onderop</button>
+        <button class="btn btn-light btn-sm" data-act="el-dup" title="Dupliceren (Ctrl+D)">⧉ Dupliceren</button>
         <button class="btn btn-danger btn-sm" data-act="el-del">Verwijderen</button>
       </div>
     </div>
     ${body}
-    <div class="section"><h3>Positie en grootte</h3>
-      <div class="row2" style="grid-template-columns:1fr 1fr 1fr">
-        <div><label class="lbl">Links (%)</label><input class="input" type="number" step="0.5" data-ekey="x" value="${esc(numv(el.x))}"></div>
-        <div><label class="lbl">Boven (%)</label><input class="input" type="number" step="0.5" data-ekey="y" value="${esc(numv(el.y))}"></div>
-        <div><label class="lbl">Breedte (%)</label><input class="input" type="number" step="0.5" min="3" data-ekey="w" value="${esc(numv(el.w,30))}"></div>
+    <div class="section"><h3>Positie, grootte en draaien</h3>
+      <div class="row2" style="grid-template-columns:repeat(${kind==='text'?3:4},1fr)">
+        <div><label class="lbl">Links %</label><input class="input" type="number" step="0.5" data-ekey="x" value="${esc(numv(el.x))}"></div>
+        <div><label class="lbl">Boven %</label><input class="input" type="number" step="0.5" data-ekey="y" value="${esc(numv(el.y))}"></div>
+        <div><label class="lbl">Breed %</label><input class="input" type="number" step="0.5" min="1" data-ekey="w" value="${esc(numv(el.w,30))}"></div>
+        ${kind==='text'?'':`<div><label class="lbl">Hoog %</label><input class="input" type="number" step="0.5" min="1" data-ekey="h" value="${numv(el.h,0)>0?esc(numv(el.h)):''}" placeholder="auto"></div>`}
       </div>
-      <div style="display:flex;gap:.4rem;margin-top:.7rem;flex-wrap:wrap">
+      <div class="field" style="margin-top:.8rem"><label class="lbl">Draaien</label>
+        <div class="stepper"><button class="btn btn-light btn-sm" data-act="el-rot" data-step="-5">↺ 5°</button>
+        <input class="input" type="number" step="1" min="-180" max="180" data-ekey="rot" value="${esc(numv(el.rot))}" aria-label="Draaiing in graden"><span style="font-weight:700">°</span>
+        <button class="btn btn-light btn-sm" data-act="el-rot" data-step="5">↻ 5°</button>
+        ${numv(el.rot)?'<button class="btn btn-light btn-sm" data-act="el-rot" data-step="0">Recht</button>':''}</div>
+        <div class="hint">Of sleep aan het gele bolletje boven het element.</div></div>
+      <div class="field"><label class="lbl">Doorzichtigheid</label>${range('opacity',10,100,5,Math.round(numv(el.opacity,1)*100),' %',0.01)}</div>
+      <div style="display:flex;gap:.4rem;flex-wrap:wrap">
         <button class="btn btn-light btn-sm" data-act="el-center-h">↔ Horizontaal centreren</button>
         <button class="btn btn-light btn-sm" data-act="el-center-v">↕ Verticaal centreren</button>
       </div>
-      <div class="hint" style="font-size:.72rem;color:var(--muted);margin-top:.6rem">Pijltjestoetsen = verschuiven (met Shift sneller). Houd Alt ingedrukt tijdens het slepen om niet automatisch uit te lijnen.</div>
+      <div class="hint" style="font-size:.72rem;color:var(--muted);margin-top:.6rem;line-height:1.45">Pijltjes = verschuiven (Shift = sneller) · Ctrl+C / Ctrl+V = kopiëren en plakken, ook naar een andere slide · Alt tijdens slepen = niet automatisch uitlijnen.</div>
     </div>`;
 }
 $('#inspector').addEventListener('input',e=>{
   const t=e.target;const k=t.dataset.ekey;if(!k||t.type==='checkbox')return;
   const el=selectedElement();if(!el)return;
   change(()=>{
-    if(['x','y','w','size'].includes(k)){const n=Number(t.value);if(t.value!==''&&Number.isFinite(n))el[k]=k==='w'?Math.max(3,n):n;}
+    if(['x','y','w','h','size','rot','opacity','spacing','lh','radius','slant'].includes(k)){
+      if(k==='h'&&t.value===''){delete el.h;return;}
+      const n=Number(t.value)*Number(t.dataset.scale||1);
+      if(t.value===''||!Number.isFinite(n))return;
+      if(k==='w'||k==='h')el[k]=Math.max(1,n);
+      else if(k==='rot'){if(n)el.rot=n;else delete el.rot;}
+      else if(k==='opacity'){if(n>=0.999)delete el.opacity;else el.opacity=Math.round(n*100)/100;}
+      else el[k]=n;
+    }
     else el[k]=t.value;
   },{thumbs:[state.selectedId]});
+  if(t.type==='color')t.classList.add('on');
 });
 $('#inspector').addEventListener('change',e=>{
   const t=e.target;const k=t.dataset.ekey;if(!k)return;
@@ -1312,6 +1468,8 @@ function fieldHtml(f,s){
     case 'text':return `<div class="field"><label class="lbl" for="${id}">${esc(f.label)}</label><input class="input" id="${id}" data-key="${f.key}" value="${esc(v??'')}" autocomplete="off">${hint}</div>`;
     case 'textarea':return `<div class="field"><label class="lbl" for="${id}">${esc(f.label)}</label><textarea class="textarea" id="${id}" data-key="${f.key}" rows="${f.rows||3}">${esc(v??'')}</textarea>${hint}</div>`;
     case 'select':return `<div class="field"><label class="lbl" for="${id}">${esc(f.label)}</label><select class="select" id="${id}" data-key="${f.key}">${f.options.map(([val,lab])=>`<option value="${esc(val)}"${(v??f.options[0][0])===val?' selected':''}>${esc(lab)}</option>`).join('')}</select>${hint}</div>`;
+    case 'color':{const val=/^#[0-9a-f]{6}$/i.test(v||'')?v:(TYPES[s.type]?.defaults?.[f.key]||'#002847');
+      return `<div class="field"><label class="lbl" for="${id}">${esc(f.label)}</label><div class="color-row"><input type="color" class="color-input on" id="${id}" data-key="${f.key}" value="${esc(val)}" style="width:64px"><span style="font-size:.8rem;color:var(--muted)">${esc(val)}</span></div>${hint}</div>`;}
     case 'checkbox':{const on=v===undefined?f.def!==false:!!v;return `<div class="field"><label class="check"><input type="checkbox" data-key="${f.key}"${on?' checked':''}> ${esc(f.label)}</label>${hint}</div>`;}
     case 'images':{
       const list=Array.isArray(v)?v:[];
@@ -1371,17 +1529,19 @@ function renderInspector(){
         <button class="btn btn-light btn-sm" data-act="duplicate" title="Dupliceren (Ctrl+D)">⧉ Dupliceren</button>
         <button class="btn btn-danger btn-sm" data-act="delete" title="Verwijderen (Delete)">Verwijderen</button>
       </div>
+      ${CONVERTIBLE.includes(s.type)?`<button class="btn btn-outline-gold btn-sm" style="margin-top:.5rem;color:var(--navy);border-color:var(--gold-deep);background:#fffbea" data-act="convert-free" title="Alle tekst en afbeeldingen van deze slide worden losse onderdelen die je vrij kunt verplaatsen">⇄ Omzetten naar vrije slide</button>`:''}
     </div>
     <div class="section">
       <h3>Inhoud</h3>
-      ${t.fields.map(f=>fieldHtml(f,s)).join('')}
+      ${t.fields.filter(f=>!f.showIf||((s[f.showIf[0]]??t.defaults?.[f.showIf[0]])===f.showIf[1])).map(f=>fieldHtml(f,s)).join('')}
     </div>
     <div class="section">
       <h3>Tekst en afbeeldingen op de slide</h3>
-      ${els.length?`<div style="display:flex;flex-direction:column;gap:.35rem;margin-bottom:.7rem">${els.map(el=>`<button class="btn btn-light btn-sm" style="justify-content:flex-start;font-weight:700" data-act="el-select" data-id="${esc(el.id)}">${el.kind==='image'?'▣ '+esc(fileName(el.src)||'Afbeelding'):'T '+esc(String(el.text||'Tekst').split('\n')[0].slice(0,40))}</button>`).join('')}</div>`:'<p class="hint" style="font-size:.76rem;color:var(--muted);margin:0 0 .7rem">Nog niets extra. Voeg een tekstvak of afbeelding toe en sleep het naar de juiste plek.</p>'}
+      ${els.length?`<div style="display:flex;flex-direction:column;gap:.35rem;margin-bottom:.7rem">${els.map(el=>`<button class="btn btn-light btn-sm" style="justify-content:flex-start;font-weight:700" data-act="el-select" data-id="${esc(el.id)}">${el.kind==='image'?'▣ '+esc(fileName(el.src)||'Afbeelding'):el.kind==='shape'?'■ Vorm':'T '+esc(String(el.text||'Tekst').split('\n')[0].slice(0,40))}</button>`).join('')}</div>`:'<p class="hint" style="font-size:.76rem;color:var(--muted);margin:0 0 .7rem">Nog niets extra. Voeg een tekstvak of afbeelding toe en sleep het naar de juiste plek.</p>'}
       <div style="display:flex;gap:.4rem;flex-wrap:wrap">
         <button class="btn btn-navy btn-sm" data-act="add-text">＋ Tekst</button>
         <button class="btn btn-navy btn-sm" data-act="add-image">＋ Afbeelding</button>
+        <button class="btn btn-navy btn-sm" data-act="add-shape">＋ Vorm</button>
       </div>
     </div>
     <div class="section">
@@ -1429,6 +1589,7 @@ inspector.addEventListener('change',e=>{
     }
   }else if(el.tagName==='SELECT'){
     change(()=>{s[key]=el.value;},{discrete:true,thumbs:[s.id]});
+    renderInspectorKeepScroll();
   }else if(key==='from'||key==='until'){
     closeChange();renderInspectorKeepScroll();
   }else{
@@ -1480,6 +1641,8 @@ document.addEventListener('click',async e=>{
   if(act.startsWith('el-')){if(act==='el-pick')pickElementImage();else elementAction(act,btn);return;}
   if(act==='add-text'){$('#btn-add-text').click();return;}
   if(act==='add-image'){$('#btn-add-image').click();return;}
+  if(act==='add-shape'){$('#btn-add-shape').click();return;}
+  if(act==='convert-free'){convertToFree();return;}
   if(act==='pick-image'){
     const path=await openImagePicker(s?.[btn.dataset.key]);
     if(path)setImageField(btn.dataset.key,path);
@@ -1501,6 +1664,62 @@ document.addEventListener('click',async e=>{
   else if(act==='duplicate')duplicateSlide();
   else if(act==='delete')deleteSlide();
 });
+/* Een slide met vaste opmaak omzetten naar een vrije slide: tekst en afbeeldingen worden losse onderdelen. */
+const CONVERTIBLE=['mededeling','evenement','speler','sponsor','foto','actie','welkom','afbeelding','cta'];
+async function convertToFree(){
+  const s=selected();if(!s||!CONVERTIBLE.includes(s.type))return;
+  const ok=await ask('Omzetten naar vrije slide?','Alle tekst en afbeeldingen van deze slide worden losse onderdelen die je vrij kunt verplaatsen, vergroten en draaien. Kijk daarna even of alles goed staat. Ongedaan maken kan met Ctrl+Z.','Omzetten');
+  if(!ok)return;
+  const els=[];
+  const mainImg=s.type==='afbeelding'?'':(s.image||'');
+  const logo=s.logo||'';
+  const leftOnly=!!(mainImg||(logo&&!['welkom'].includes(s.type)));
+  const colX=leftOnly?7:10,colW=leftOnly?46:80,align=leftOnly?'left':'center';
+  let y=mainImg&&logo?28:16;
+  const linesOf=(text,size,w)=>{const cpl=Math.max(4,Math.floor(w/100*1920/(size*0.6)));return String(text).split('\n').reduce((n,l)=>n+Math.max(1,Math.ceil(l.length/cpl)),0);};
+  const T=(text,o)=>{
+    text=String(text||'').trim();if(!text)return;
+    const size=o.size,lh=o.lh||1.15,w=o.w||colW;
+    els.push(Object.assign(newElement('text'),{x:colX,y:Math.round(y*10)/10,w,text,align,size,lh},o));
+    y+=linesOf(text,size,w)*size*lh/1080*100+(o.bg&&o.bg!=='none'?size*0.8/1080*100:0)+2.2;
+  };
+  // Afbeeldingen eerst (onderste laag), tekst erbovenop.
+  if(s.type==='afbeelding'&&s.image)els.push(Object.assign(newElement('image',s.image),{x:0,y:0,w:100,h:100}));
+  if(mainImg){
+    const cutout=['speler','welkom'].includes(s.type);
+    els.push(Object.assign(newElement('image',mainImg),cutout?{x:60,y:6,w:28}:{x:55,y:12,w:38,rounded:true}));
+  }
+  if(logo){
+    if(mainImg)els.push(Object.assign(newElement('image',logo),{x:7,y:6,w:12}));
+    else{
+      if(s.card)els.push(Object.assign(newElement('shape'),{x:54,y:24,w:40,h:46,fill:'white',radius:28,shadow:true}));
+      els.push(Object.assign(newElement('image',logo),s.card?{x:58,y:30,w:32}:{x:56,y:26,w:36}));
+    }
+  }
+  const small={size:30,color:'gold',weight:800,upper:true,spacing:8};
+  const big={size:s.type==='sponsor'?64:108,color:'gold',weight:900,upper:true,lh:1.02};
+  const body={size:36,color:'muted',weight:500,lh:1.4};
+  const chip={size:38,color:'navy',weight:900,upper:true,bg:'gold',w:Math.min(colW,34)};
+  T(s.eyebrow||s.small||(s.type==='sponsor'?s.label:''),small);
+  T(s.title,big);
+  T(s.subtitle,{size:50,color:'white',weight:800});
+  T(s.text,body);
+  if(s.details)T(String(s.details).split('\n').map(x=>x.trim()).filter(Boolean).join('   ·   '),Object.assign({},chip,{w:colW}));
+  if(s.points)T(String(s.points).split('\n').map(x=>x.trim()).filter(Boolean).map(x=>'•  '+x).join('\n'),body);
+  T(s.highlight||s.badge||s.button,chip);
+  T(s.note,{size:28,color:'muted',weight:600,upper:true});
+  if(s.type==='afbeelding')T(s.caption,{size:40,color:'white',weight:800});
+  else T(s.caption,body);
+  const converted={id:s.id,type:'vrij',enabled:s.enabled!==false,bg:'gradient',bgColor:'#002847',bgImage:'',
+    strokes:s.type==='welkom'||(s.type==='mededeling'&&!s.image),
+    elements:[...els,...(Array.isArray(s.elements)?s.elements:[])]};
+  ['duration','from','until'].forEach(k=>{if(s[k]!==undefined)converted[k]=s[k];});
+  const idx=selectedIndex();
+  change(()=>{slides()[idx]=converted;},{discrete:true,thumbs:[s.id],inspector:true});
+  state.selectedEl=null;state.rects={};
+  renderInspector();sendMainPreview();drawOverlay();
+  toast(s.type==='cta'&&s.qr?'Omgezet. Let op: de QR-code is niet meegenomen; voeg die als afbeelding toe.':'Omgezet naar een vrije slide. Sleep alles naar de juiste plek.');
+}
 function addSlide(type){
   const s=newSlide(type);
   const at=selectedIndex()+1;
@@ -1621,7 +1840,7 @@ function toast(text,kind='info',ms=4200,action=null){
 function openTypePicker(){
   const grid=document.createElement('div');
   grid.className='type-grid';
-  grid.innerHTML=TYPE_ORDER.map(type=>`<button class="type-card" data-type="${type}">${sketchHtml(type)}<strong>${esc(TYPES[type].name)}</strong><span>${esc(TYPES[type].desc)}</span></button>`).join('');
+  grid.innerHTML=TYPE_ORDER.map(type=>`<button class="type-card${type==='vrij'?' featured':''}" data-type="${type}">${sketchHtml(type)}<strong>${esc(TYPES[type].name)}</strong><span>${esc(TYPES[type].desc)}</span></button>`).join('');
   const m=openModal({title:'Nieuwe slide — kies een opmaak',body:grid,wide:true,foot:null});
   grid.onclick=e=>{const c=e.target.closest('[data-type]');if(c){m.close();addSlide(c.dataset.type);}};
 }
@@ -1729,17 +1948,26 @@ async function openImagePicker(current){
 
 /* Plakken van een afbeelding (Ctrl+V) in het geselecteerde afbeeldingsveld */
 document.addEventListener('paste',async e=>{
-  if(modalStack.length)return;
+  if(modalStack.length||e.target.closest?.('input,textarea'))return;
+  const s=selected();if(!s)return;
+  const text=e.clipboardData?.getData('text/plain')||'';
+  if(text.startsWith(CLIP_PREFIX)){
+    e.preventDefault();
+    try{pasteElement(JSON.parse(text.slice(CLIP_PREFIX.length)));}catch(err){toast('Plakken mislukt.','warn');}
+    return;
+  }
   const file=[...(e.clipboardData?.files||[])].find(f=>f.type.startsWith('image/'));
   if(!file)return;
-  const s=selected();const t=TYPES[s?.type];
-  const imgField=t?.fields.find(f=>f.type==='image'&&!s[f.key])||t?.fields.find(f=>f.type==='image');
-  const listField=t?.fields.find(f=>f.type==='images');
-  if(!imgField&&!listField)return;
+  const t=TYPES[s.type];
+  // Op een vrije slide (en als er geen afbeeldingsveld is) wordt een geplakte afbeelding een losse afbeelding.
+  const imgField=s.type==='vrij'?null:(t?.fields.find(f=>f.type==='image'&&!s[f.key])||t?.fields.find(f=>f.type==='image'));
+  const listField=s.type==='vrij'?null:t?.fields.find(f=>f.type==='images');
   e.preventDefault();
   const path=await addImageFile(new File([file],file.name&&file.name!=='image.png'?file.name:'geplakt.png',{type:file.type}));
   if(!path)return;
-  if(imgField)setImageField(imgField.key,path);else addToImageList(listField.key,[path]);
+  if(imgField)setImageField(imgField.key,path);
+  else if(listField)addToImageList(listField.key,[path]);
+  else addElement(newElement('image',path));
 });
 
 /* =====================================================================
