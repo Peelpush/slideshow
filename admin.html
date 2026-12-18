@@ -276,6 +276,23 @@ details.help summary{cursor:pointer;font-weight:800;font-size:.84rem}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* ---------- Toasts ---------- */
+.mode-banner{display:flex;align-items:center;gap:.8rem;padding:.55rem 1rem;font-size:.8rem;font-weight:600;background:#fff6dc;color:#6d4c00;border-bottom:1px solid #f4dd94;flex-wrap:wrap}
+.mode-banner b{font-weight:800}
+.mode-banner a{color:#6d4c00;font-weight:800}
+.check-list{list-style:none;margin:0;padding:0}
+.check-list>li{display:flex;gap:.7rem;padding:.7rem 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.check-list>li:last-child{border-bottom:0}
+.check-list .ci{width:24px;height:24px;flex:0 0 24px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:.8rem;color:#fff;background:var(--green)}
+.check-list .ci.warn{background:var(--amber)}
+.check-list .ci.err{background:var(--red)}
+.check-list .ci.info{background:var(--blue)}
+.check-list .ci.busy{background:#c4ccd6}
+.check-list strong{display:block;font-size:.88rem}
+.check-list .cd{font-size:.8rem;color:var(--muted);line-height:1.45;margin-top:.15rem}
+.check-list .cd ul{margin:.35rem 0 0;padding-left:1.1rem}
+.check-list .cd li{margin:.15rem 0}
+.linkish{border:0;background:none;color:var(--blue);font-weight:700;padding:0;text-decoration:underline;cursor:pointer;font-size:inherit}
+.img-thumb .none.missing{color:var(--red)}
 .toasts{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);display:flex;flex-direction:column;gap:.5rem;align-items:center;z-index:200;pointer-events:none}
 .toast{pointer-events:auto;display:flex;align-items:center;gap:.9rem;background:var(--navy-deep);color:#fff;padding:.7rem .8rem .7rem 1rem;border-radius:12px;box-shadow:0 12px 34px rgba(0,0,0,.3);font-weight:600;font-size:.85rem;max-width:min(640px,92vw);animation:pop .18s ease}
 .toast.warn{background:#5a4000}
@@ -307,10 +324,12 @@ body{overflow:auto;height:auto}
   <button class="icon-btn" id="btn-redo" title="Opnieuw (Ctrl+Y)" aria-label="Opnieuw">↷</button>
   <div class="tb-spacer"></div>
   <div class="status" id="status" aria-live="polite"><span class="dot"></span><span class="txt">Laden…</span></div>
+  <button class="btn btn-ghost" id="btn-check" title="Controleren of de beheerpagina, GitHub en het kantinescherm gelijk lopen en of alle afbeeldingen online staan">✓ Controleren</button>
   <button class="btn btn-ghost" id="btn-play" title="Speel de slideshow af in een nieuw venster, inclusief niet-gepubliceerde wijzigingen">▶ Afspelen</button>
   <button class="btn btn-ghost" id="btn-settings">⚙ Instellingen</button>
   <button class="btn btn-primary" id="btn-publish">Publiceren</button>
 </header>
+<div class="mode-banner" id="mode-banner" hidden></div>
 
 <main class="layout">
   <aside class="sidebar" aria-label="Slides">
@@ -538,6 +557,8 @@ const state={
   publishedSha:null,     // versie van slides.js op GitHub (om gelijktijdig publiceren te herkennen)
   knownImages:new Set(),
   githubImagesLoaded:false,
+  repoImages:null,       // namen van de bestanden in de map images op GitHub (als bekend)
+  source:'',             // waar de slides vandaan kwamen: github | site
   draftSaveFailed:false,
   busy:false
 };
@@ -547,7 +568,20 @@ function hasGithub(){return !!(cfg.owner&&cfg.repo&&cfg.token);}
 function slides(){return state.doc.slides;}
 function selectedIndex(){return slides().findIndex(s=>s.id===state.selectedId);}
 function selected(){return slides()[selectedIndex()]||null;}
-function resolveImg(path){return state.pending[path]||state.cache[path]||path||'';}
+/* Lokaal geopend én gekoppeld aan GitHub? Dan komen de slides van GitHub, dus de afbeeldingen ook
+   (anders mist het voorbeeld afbeeldingen die alleen online staan). */
+function remoteImageBase(){
+  if(location.protocol!=='file:'||!hasGithub())return '';
+  const d=String(cfg.dir||'').replace(/^\/+|\/+$/g,'');
+  return `https://raw.githubusercontent.com/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/${encodeURIComponent(cfg.branch||'main')}/${d?d+'/':''}`;
+}
+function resolveImg(path){
+  if(!path)return '';
+  if(state.pending[path]||state.cache[path])return state.pending[path]||state.cache[path];
+  const base=remoteImageBase();
+  return base&&/^images\//.test(path)?base+path.split('/').map(encodeURIComponent).join('/'):path;
+}
+function canListRepo(){return !!(cfg.owner&&cfg.repo);}
 function isDirty(){return JSON.stringify(state.doc)!==state.publishedJson||referencedPending().length>0;}
 function slideImagePaths(s){
   const out=[];
@@ -757,10 +791,29 @@ async function init(){
   collectKnownImages();
   state.selectedId=slides()[0]?.id||null;
   renderList();renderInspector();sendMainPreview();updateChrome();
-  if(hasGithub())loadGithubImages().catch(()=>{});
+  if(canListRepo())loadGithubImages().catch(()=>{});
+  state.source=source;
+  renderModeBanner();
   console.info('Slides geladen uit',source||'(leeg)');
 }
 
+/* Melding bovenaan: waar werk je mee, en ziet het scherm hetzelfde? */
+function pagesUrl(){
+  if(!cfg.owner||!cfg.repo)return '';
+  const own=cfg.owner.toLowerCase();
+  const d=String(cfg.dir||'').replace(/^\/+|\/+$/g,'');
+  const base=cfg.repo.toLowerCase()===own+'.github.io'?`https://${own}.github.io/`:`https://${own}.github.io/${cfg.repo}/`;
+  return base+(d?d+'/':'');
+}
+function renderModeBanner(){
+  const el=$('#mode-banner');
+  if(location.protocol!=='file:'){el.hidden=true;return;}
+  const online=pagesUrl();
+  el.innerHTML=hasGithub()
+    ?`<span>💻 Je hebt de beheerpagina <b>vanaf je computer</b> geopend. Slides en afbeeldingen komen van GitHub, dus je ziet hier wat er online staat. Let op: je eigen map wordt niet bijgewerkt, dus de index.html in die map loopt achter.</span>${online?`<a href="${esc(online)}admin.html" target="_blank" rel="noopener">Liever online werken →</a>`:''}`
+    :`<span>💻 Je hebt de beheerpagina <b>vanaf je computer</b> geopend en hij is niet gekoppeld aan GitHub. Wat je hier verandert, staat pas op het scherm nadat je de bestanden zelf uploadt. Werk liefst online${online?` via <a href="${esc(online)}admin.html" target="_blank" rel="noopener">${esc(online)}admin.html</a>`:''}.</span>`;
+  el.hidden=false;
+}
 async function discardDraft(){
   const ok=await ask('Wijzigingen weggooien?','Alle wijzigingen die nog niet zijn gepubliceerd gaan verloren. De versie die nu op het scherm staat blijft gewoon staan.','Weggooien','danger');
   if(!ok)return;
@@ -916,7 +969,9 @@ frame.addEventListener('load',()=>{mainReady=true;sendMainPreview();});
 
 function imagesFor(slide){
   const out={};
-  slideImagePaths(slide).forEach(v=>{if(state.pending[v]||state.cache[v])out[v]=resolveImg(v);});
+  slideImagePaths(slide).forEach(v=>{const r=resolveImg(v);if(r&&r!==v)out[v]=r;});
+  // Vaste afbeeldingen van de opmaak (logo, verfstreep) ook via dezelfde bron.
+  if(remoteImageBase())['images/verfstreep.png','images/peelpush-logo.png'].forEach(v=>{out[v]=resolveImg(v);});
   return out;
 }
 function renderMessage(slide){
@@ -1351,7 +1406,7 @@ function elementInspectorHtml(s,el){
     body=`
     <div class="section"><h3>Afbeelding</h3>
       <div class="field"><div class="img-field">
-        <div class="img-thumb">${el.src?`<img src="${esc(resolveImg(el.src))}" alt="">`:'<span class="none">Geen afbeelding</span>'}</div>
+        <div class="img-thumb">${el.src?`<img src="${esc(resolveImg(el.src))}" alt="" onerror="${MISSING_ONERROR}">`:'<span class="none">Geen afbeelding</span>'}</div>
         <div><div class="img-name">${el.src?esc(fileName(el.src)):'Nog niets gekozen'}${state.pending[el.src]?'<span class="new">NIEUW</span>':''}</div>
         <div class="img-actions"><button class="btn btn-navy btn-sm" data-act="el-pick">Andere afbeelding…</button></div></div>
       </div></div>
@@ -1459,6 +1514,8 @@ $('#inspector').addEventListener('change',e=>{
    EIGENSCHAPPEN (rechts)
    ===================================================================== */
 const inspector=$('#inspector');
+// Toont 'Niet gevonden' in rood als een afbeelding niet te laden is.
+const MISSING_ONERROR="this.replaceWith(Object.assign(document.createElement('span'),{className:'none missing',textContent:'Niet gevonden'}))";
 function fieldHtml(f,s){
   const id='f-'+(f.key||Math.random().toString(36).slice(2));
   const v=s[f.key];
@@ -1476,7 +1533,7 @@ function fieldHtml(f,s){
       return `<div class="field"><label class="lbl">${esc(f.label)} <span style="color:var(--muted);font-weight:600">(${list.length})</span></label>
         <div class="imgs-field" data-images-key="${f.key}">
           ${list.map((p,i)=>`<div class="imgs-item" title="${esc(fileName(p))}">
-            <div class="img-thumb"><img src="${esc(resolveImg(p))}" alt="">${state.pending[p]?'<span class="new-dot" title="Nieuw"></span>':''}</div>
+            <div class="img-thumb"><img src="${esc(resolveImg(p))}" alt="" onerror="${MISSING_ONERROR}">${state.pending[p]?'<span class="new-dot" title="Nieuw"></span>':''}</div>
             <div class="imgs-tools">
               <button data-act="logo-move" data-key="${f.key}" data-i="${i}" data-dir="-1" ${i===0?'disabled':''} title="Naar voren" aria-label="Naar voren">‹</button>
               <button data-act="logo-remove" data-key="${f.key}" data-i="${i}" title="Weghalen" aria-label="Weghalen">×</button>
@@ -1491,7 +1548,7 @@ function fieldHtml(f,s){
       const isNew=!!state.pending[path];
       return `<div class="field"><label class="lbl">${esc(f.label)}</label>
         <div class="img-field" data-image-key="${f.key}">
-          <div class="img-thumb">${path?`<img src="${esc(resolveImg(path))}" alt="">`:'<span class="none">Geen afbeelding</span>'}</div>
+          <div class="img-thumb">${path?`<img src="${esc(resolveImg(path))}" alt="" onerror="${MISSING_ONERROR}">`:'<span class="none">Geen afbeelding</span>'}</div>
           <div>
             <div class="img-name">${path?esc(fileName(path)):'<span style="color:var(--muted)">Nog niets gekozen</span>'}${isNew?'<span class="new">NIEUW</span>':''}</div>
             <div class="img-actions">
@@ -1750,6 +1807,7 @@ $('#btn-redo').onclick=redo;
 $('#btn-prev').onclick=()=>{const i=selectedIndex();if(i>0)select(slides()[i-1].id);};
 $('#btn-next').onclick=()=>{const i=selectedIndex();if(i<slides().length-1)select(slides()[i+1].id);};
 $('#btn-settings').onclick=openSettings;
+$('#btn-check').onclick=runChecks;
 $('#btn-publish').onclick=publish;
 $('#btn-play').onclick=()=>{
   playWindow=window.open('index.html?preview=play','peelpush-afspelen');
@@ -1914,7 +1972,8 @@ async function openImagePicker(current){
         <button class="btn btn-navy btn-sm" id="lib-upload" style="margin-left:.4rem">Bestand kiezen…</button>
         <div style="font-weight:500;font-size:.78rem;margin-top:.45rem">Grote foto's worden automatisch verkleind. Logo's met een doorzichtige achtergrond blijven doorzichtig.</div>
       </div>
-      <div class="lib-tools"><input class="input" id="lib-search" placeholder="Zoeken op bestandsnaam…" autocomplete="off"><span id="lib-status" style="color:var(--muted);font-size:.8rem"></span></div>
+      <div class="lib-tools"><input class="input" id="lib-search" placeholder="Zoeken op bestandsnaam…" autocomplete="off"><span id="lib-status" style="color:var(--muted);font-size:.8rem"></span>
+        ${!canListRepo()?'<button class="btn btn-light btn-sm" id="lib-folder" title="Laat alle afbeeldingen uit je eigen map images zien">📁 Mijn map images tonen…</button>':''}</div>
       <div class="lib-grid" id="lib-grid"></div>`;
     let picked=null;
     const m=openModal({title:'Kies een afbeelding',body,wide:true,foot:null,onClose:()=>resolve(picked)});
@@ -1930,12 +1989,23 @@ async function openImagePicker(current){
         :'<p style="color:var(--muted)">Geen afbeeldingen gevonden.</p>';
     };
     draw();
-    if(hasGithub()&&!state.githubImagesLoaded){
+    if(canListRepo()&&!state.githubImagesLoaded){
       body.querySelector('#lib-status').innerHTML='<span class="spinner"></span> Afbeeldingen ophalen van GitHub…';
       loadGithubImages().then(()=>{body.querySelector('#lib-status').textContent='';draw();})
         .catch(err=>{body.querySelector('#lib-status').textContent='Kon de map images niet ophalen: '+err.message;});
     }
     body.querySelector('#lib-search').oninput=draw;
+    body.querySelector('#lib-folder')?.addEventListener('click',()=>{
+      // Een browser mag een map niet zelf uitlezen; via deze kiezer wijs je hem één keer aan.
+      const inp=document.createElement('input');inp.type='file';inp.multiple=true;inp.setAttribute('webkitdirectory','');
+      inp.onchange=()=>{
+        let n=0;
+        [...inp.files].forEach(f=>{if(IMAGE_EXT.test(f.name)&&!f.webkitRelativePath.split('/').slice(1,-1).length){state.knownImages.add('images/'+f.name);n++;}});
+        body.querySelector('#lib-status').textContent=n?`${n} afbeeldingen uit je map gevonden.`:'Geen afbeeldingen gevonden. Kies de map “images” zelf.';
+        draw();
+      };
+      inp.click();
+    });
     grid.onclick=e=>{const b=e.target.closest('[data-path]');if(b){picked=b.dataset.path;m.close();}};
     const finish=async file=>{const p=await addImageFile(file);if(p){picked=p;m.close();}};
     body.querySelector('#lib-upload').onclick=async()=>{const f=await pickFile();if(f)finish(f);};
@@ -1984,6 +2054,7 @@ function autodetectRepo(){
 function repoPath(p){const d=String(cfg.dir||'').replace(/^\/+|\/+$/g,'');return d?`${d}/${p}`:p;}
 function ghError(status,message){
   if(status===401)return 'Het token is ongeldig of verlopen. Maak een nieuw token aan (zie Instellingen).';
+  if(status===403&&!cfg.token)return 'GitHub laat zonder token maar een beperkt aantal opvragingen per uur toe. Probeer het later nog eens, of stel bij Instellingen een token in.';
   if(status===403)return 'Het token mag niet schrijven. Geef het token de rechten “Contents: Read and write” voor deze repository.'+(message?` (${message})`:'');
   if(status===404)return 'Repository, branch of bestand niet gevonden. Controleer eigenaar, repository en branch — of het token heeft geen toegang tot deze repository.';
   if(status===409||status===422)return 'GitHub weigerde de wijziging: '+(message||status)+'. Probeer het nog eens.';
@@ -1994,7 +2065,7 @@ async function gh(path,{method='GET',body}={}){
   try{
     r=await fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}${path}`,{
       method,cache:'no-store',
-      headers:{'Authorization':`Bearer ${cfg.token}`,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(body?{'Content-Type':'application/json'}:{})},
+      headers:{...(cfg.token?{'Authorization':`Bearer ${cfg.token}`}:{}),'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(body?{'Content-Type':'application/json'}:{})},
       body:body?JSON.stringify(body):undefined
     });
   }catch(e){throw Object.assign(new Error('Geen verbinding met GitHub. Controleer de internetverbinding.'),{status:0});}
@@ -2015,7 +2086,8 @@ async function readSlidesFromGithub(){
 }
 async function loadGithubImages(){
   const list=await gh(`/contents/${encPath(repoPath('images'))}?ref=${encodeURIComponent(cfg.branch||'main')}`);
-  if(Array.isArray(list))list.filter(f=>f.type==='file'&&IMAGE_EXT.test(f.name)).forEach(f=>state.knownImages.add('images/'+f.name));
+  state.repoImages=new Set();
+  if(Array.isArray(list))list.filter(f=>f.type==='file'&&IMAGE_EXT.test(f.name)).forEach(f=>{state.knownImages.add('images/'+f.name);state.repoImages.add(f.name);});
   state.githubImagesLoaded=true;
 }
 async function testGithub(){
@@ -2235,7 +2307,7 @@ function openSettings(){
     cfg=read();
     store.set(CFG_KEY,cfg);
     m.close();
-    renderInspectorKeepScroll();updateChrome();
+    renderInspectorKeepScroll();updateChrome();renderModeBanner();
     if(JSON.stringify(cfg)!==before&&hasGithub()){
       state.githubImagesLoaded=false;
       loadGithubImages().catch(()=>{});
@@ -2243,6 +2315,99 @@ function openSettings(){
       toast('Instellingen opgeslagen. Publiceren gaat nu rechtstreeks naar GitHub.');
     }else toast('Instellingen opgeslagen.');
   };
+}
+/* =====================================================================
+   CONTROLEREN: lopen beheerpagina, GitHub en kantinescherm gelijk?
+   ===================================================================== */
+async function runChecks(){
+  const body=document.createElement('div');
+  body.innerHTML='<ul class="check-list" id="chk"></ul>';
+  const m=openModal({title:'Controleren',body,wide:true,foot:'<button class="btn btn-light" data-close>Sluiten</button>'});
+  m.foot.querySelector('[data-close]').onclick=()=>m.close();
+  const list=body.querySelector('#chk');
+  const item=(title)=>{const li=document.createElement('li');li.innerHTML=`<span class="ci busy">…</span><div><strong>${esc(title)}</strong><div class="cd">Bezig met controleren…</div></div>`;list.append(li);
+    return(kind,text,html)=>{li.querySelector('.ci').className='ci '+kind;li.querySelector('.ci').textContent=kind==='ok'?'✓':kind==='info'?'i':'!';li.querySelector('.cd').innerHTML=html??esc(text);};};
+  const slideLink=s=>`<button class="linkish" data-goto="${esc(s.id)}">slide ${slides().indexOf(s)+1}: ${esc(slideLabel(s))}</button>`;
+  body.addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(b){m.close();select(b.dataset.goto);}});
+
+  // 1. Waar werk je?
+  const where=item('Waar werk je?');
+  if(location.protocol==='file:'){
+    const online=pagesUrl();
+    where(hasGithub()?'warn':'err',null,`Je hebt de beheerpagina <b>vanaf je computer</b> geopend. ${hasGithub()?'De slides komen van GitHub, maar de bestanden in je eigen map (index.html, slides.js, images) worden niet bijgewerkt. Kijk dus niet naar de index.html op je computer; die loopt achter.':'Hij is niet gekoppeld aan GitHub, dus wijzigingen komen pas op het scherm als je de bestanden zelf uploadt.'}${online?` Werk liefst online: <a href="${esc(online)}admin.html" target="_blank" rel="noopener">${esc(online)}admin.html</a>.`:''}`);
+  }else where(hasGithub()?'ok':'warn',hasGithub()?`Online en gekoppeld aan ${cfg.owner}/${cfg.repo}. Publiceren zet alles direct op GitHub.`:'Online, maar nog niet gekoppeld aan GitHub (zie Instellingen). Publiceren gaat dan via downloaden en zelf uploaden.');
+
+  // 2. Niet-gepubliceerde wijzigingen
+  const draft=item('Niet-gepubliceerde wijzigingen');
+  if(isDirty()){
+    let changed=[];
+    try{
+      const pub=JSON.parse(state.publishedJson).slides;const byId=new Map(pub.map(x=>[x.id,JSON.stringify(x)]));
+      changed=slides().filter(x=>byId.get(x.id)!==JSON.stringify(x));
+      const curIds=new Set(slides().map(x=>x.id));const removed=pub.filter(x=>!curIds.has(x.id)).length;
+      draft('warn',null,`De beheerpagina laat jouw wijzigingen al zien, maar het scherm nog niet. Klik op <b>Publiceren</b> om ze online te zetten.${changed.length?`<ul>${changed.slice(0,12).map(x=>`<li>${slideLink(x)}</li>`).join('')}${changed.length>12?`<li>en nog ${changed.length-12}…</li>`:''}</ul>`:''}${removed>0?`<div>${removed} slide${removed>1?'s':''} verwijderd.</div>`:''}${referencedPending().length?`<div>${referencedPending().length} nieuwe afbeelding${referencedPending().length>1?'en':''} worden pas bij Publiceren geüpload.</div>`:''}`);
+    }catch(e){draft('warn','Er zijn wijzigingen die nog niet gepubliceerd zijn. Klik op Publiceren.');}
+  }else draft('ok','Alles wat je hier ziet is gepubliceerd.');
+
+  // 3. Staat de website gelijk aan GitHub?
+  const site=item('Toont de website (het kantinescherm) de laatste versie?');
+  const siteBase=location.protocol==='file:'?pagesUrl():'';
+  if(location.protocol==='file:'&&!siteBase){site('info','Kan de website niet controleren: eigenaar en repository zijn onbekend (zie Instellingen).');}
+  else{
+    try{
+      const r=await fetch(siteBase+'slides.js?_='+Date.now(),{cache:'no-store'});
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      const live=normalizeDoc(parseSlidesJs(await r.text()));
+      const pub=normalizeDoc(JSON.parse(state.publishedJson));
+      if(JSON.stringify(live)===JSON.stringify(pub))site('ok',`De website toont precies de gepubliceerde versie (${live.slides.length} slides). Het kantinescherm neemt die binnen een minuut over.`);
+      else{
+        const liveIds=new Set(live.slides.map(x=>x.id)),pubIds=new Set(pub.slides.map(x=>x.id));
+        const onlyHere=pub.slides.filter(x=>!liveIds.has(x.id)).length,onlySite=live.slides.filter(x=>!pubIds.has(x.id)).length;
+        site('err',null,`De website toont een <b>andere versie</b> dan ${state.source==='github'?'er op GitHub staat':'de beheerpagina'} (website: ${live.slides.length} slides, ${state.source==='github'?'GitHub':'beheerpagina'}: ${pub.slides.length}${onlyHere||onlySite?`; ${onlyHere} nog niet online, ${onlySite} alleen online`:''}).
+          <ul><li>Net gepubliceerd? GitHub heeft 1–2 minuten nodig. Controleer daarna opnieuw.</li>
+          <li>Blijft het verschil? Kijk op GitHub bij het tabblad <b>Actions</b> of “pages build and deployment” een rood kruisje heeft, en bij <b>Settings → Pages</b> of de site vanaf de branch <b>${esc(cfg.branch||'main')}</b> wordt gebouwd.</li>
+          ${state.source!=='github'?'<li>Deze beheerpagina is niet gekoppeld aan GitHub en heeft zijn slides uit een ander bestand geladen. Koppel GitHub bij Instellingen, dan zie je hier altijd wat er echt online staat.</li>':''}</ul>`);
+      }
+    }catch(e){site('warn',`De website kon niet worden opgehaald (${e.message}). Controleer de internetverbinding.`);}
+  }
+
+  // 4. Afbeeldingen
+  const imgs=item('Staan alle afbeeldingen online?');
+  const refs=new Map();   // pad → slides die hem gebruiken
+  slides().forEach(sl=>slideImagePaths(sl).forEach(p=>{if(/^images\//.test(p)){if(!refs.has(p))refs.set(p,[]);if(!refs.get(p).includes(sl))refs.get(p).push(sl);}}));
+  ['images/verfstreep.png','images/peelpush-logo.png'].forEach(p=>{if(!refs.has(p))refs.set(p,[]);});
+  if(canListRepo()&&!state.githubImagesLoaded){try{await loadGithubImages();}catch(e){}}
+  const missing=[],caseOnly=[],pendingOnly=[];
+  if(state.repoImages){
+    const lower=new Map([...state.repoImages].map(n=>[n.toLowerCase(),n]));
+    for(const [p,users] of refs){
+      if(state.pending[p]){pendingOnly.push(p);continue;}
+      const n=p.slice(7);
+      if(state.repoImages.has(n))continue;
+      if(lower.has(n.toLowerCase()))caseOnly.push({p,actual:lower.get(n.toLowerCase()),users});
+      else missing.push({p,users});
+    }
+  }else{
+    // Geen lijst van GitHub: probeer elke afbeelding te laden.
+    const base=location.protocol==='file:'?(pagesUrl()||''):'';
+    await Promise.all([...refs].map(([p,users])=>new Promise(res=>{
+      if(state.pending[p]){pendingOnly.push(p);return res();}
+      const im=new Image();im.onload=()=>res();im.onerror=()=>{missing.push({p,users});res();};im.src=base+p+'?_='+Date.now();
+    })));
+  }
+  const usedBy=u=>u.length?u.map(slideLink).join(', '):'de vaste opmaak';
+  if(!missing.length&&!caseOnly.length)imgs('ok',`Alle ${refs.size} gebruikte afbeeldingen staan online${state.repoImages?' in de map images op GitHub':''}.${pendingOnly.length?` ${pendingOnly.length} nieuwe afbeelding(en) worden bij Publiceren geüpload.`:''}`);
+  else imgs('err',null,`${missing.length?`<div><b>${missing.length} afbeelding${missing.length>1?'en ontbreken':' ontbreekt'}</b> online:</div><ul>${missing.map(x=>`<li><code>${esc(x.p)}</code> — gebruikt op ${usedBy(x.users)}</li>`).join('')}</ul>`:''}
+    ${caseOnly.length?`<div><b>Hoofdletters wijken af</b> (op Windows maakt dat niet uit, op de website wel):</div><ul>${caseOnly.map(x=>`<li>slide verwijst naar <code>${esc(x.p.slice(7))}</code>, maar het bestand heet <code>${esc(x.actual)}</code> — gebruikt op ${usedBy(x.users)}</li>`).join('')}</ul>`:''}
+    <div>Oplossing: upload de ontbrekende bestanden op GitHub in de map <b>images</b> (Add file → Upload files), of kies op die slide de afbeelding opnieuw en publiceer.</div>`);
+
+  // 5. Ongebruikte afbeeldingen (alleen ter info)
+  if(state.repoImages){
+    const used=new Set([...refs.keys()].map(p=>p.slice(7)));
+    const unused=[...state.repoImages].filter(n=>!used.has(n)).sort();
+    const un=item('Afbeeldingen in de map die nergens gebruikt worden');
+    un('info',null,unused.length?`${unused.length} bestand${unused.length>1?'en':''}: ${unused.map(n=>`<code>${esc(n)}</code>`).join(', ')}. Ze staan wél in de afbeeldingenkiezer, zodat je ze kunt gebruiken.`:'Geen.');
+  }
 }
 function importSlides(){
   const input=$('#import-input');input.value='';
