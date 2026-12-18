@@ -2,7 +2,7 @@
    VC PEELPUSH KANTINESCHERM — INHOUD VAN DE SLIDES
    Dit bestand wordt normaal automatisch geschreven door admin.html.
    Handmatig aanpassen mag, maar houd de opbouw (geldige JSON) intact.
-   Laatst bijgewerkt: 18-12-2026, 10:28:57
+   Laatst bijgewerkt: 18-12-2026, 11:24:19
    ===================================================================== */
 window.PEELPUSH_SLIDES = {
   "version": 1,
@@ -552,7 +552,7 @@ window.PEELPUSH_SLIDES = {
       "enabled": true,
       "duration": 10,
       "label": "",
-      "logo": "images/sponsor-inova.jpg",
+      "logo": "images/inova-logo.png",
       "card": true,
       "title": "BUSINESSPARTNER",
       "text": ""
@@ -638,7 +638,7 @@ window.PEELPUSH_SLIDES = {
       "enabled": true,
       "duration": 10,
       "label": "",
-      "logo": "images/sponsor-gala.png",
+      "logo": "images/gala-logo.png",
       "card": true,
       "title": "PARTNER VAN ONZE VOLLEYBALLEN",
       "text": ""
