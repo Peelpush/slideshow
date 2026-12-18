@@ -375,6 +375,7 @@ body{overflow:auto;height:auto}
    INSTELLINGEN
    ===================================================================== */
 const DRAFT_KEY='peelpush-admin-concept-v1';
+const DRAFT_BACKUP_KEY='peelpush-admin-concept-oud-v1';
 const CFG_KEY='peelpush-admin-github-v1';
 const DEFAULT_DURATION_SEC=20;
 const MAX_IMAGE_SIDE=1920;          // grotere foto's worden automatisch verkleind
@@ -758,8 +759,25 @@ function collectKnownImages(){
   Object.keys(state.pending).forEach(p=>state.knownImages.add(p));
 }
 
+/* Bestaat de ingestelde branch niet (bijv. 'main' terwijl de repository 'master' gebruikt)?
+   Dan automatisch de standaard-branch van de repository nemen. */
+async function fixBranch(){
+  if(!canListRepo())return;
+  try{await gh(`/branches/${encPath(cfg.branch||'main')}`);return;}
+  catch(e){if(e.status!==404)return;}
+  try{
+    const repo=await gh('');
+    if(repo.default_branch&&repo.default_branch!==cfg.branch){
+      const old=cfg.branch||'main';
+      cfg.branch=repo.default_branch;
+      if(store.get(CFG_KEY))store.set(CFG_KEY,cfg);
+      toast(`De branch “${old}” bestaat niet in deze repository; de beheerpagina gebruikt nu “${cfg.branch}”.`,'info',8000);
+    }
+  }catch(e){}
+}
 async function init(){
   autodetectRepo();
+  await fixBranch();
   let published=null,source='';
   if(hasGithub()){
     try{
@@ -777,13 +795,20 @@ async function init(){
   published=normalizeDoc(published);
   state.publishedJson=JSON.stringify(published);
   const draft=store.get(DRAFT_KEY);
+  let staleDraft=null;
   if(draft&&draft.doc&&JSON.stringify(draft.doc)!==state.publishedJson){
-    state.doc=normalizeDoc(draft.doc);
-    state.pending=draft.pending||{};
-    const conflict=draft.base&&draft.base!==state.publishedJson;
-    toast(conflict
-      ?'Je niet-gepubliceerde wijzigingen zijn teruggezet. Let op: intussen is er online iets anders gepubliceerd.'
-      :'Je niet-gepubliceerde wijzigingen zijn teruggezet.','info',9000,{label:'Weggooien',run:discardDraft});
+    if(draft.base&&draft.base!==state.publishedJson){
+      // Het concept is gemaakt op een oudere versie: er is sindsdien iets anders gepubliceerd
+      // (bijv. via GitHub of een andere computer). Dan NIET stilletjes het oude concept tonen.
+      state.doc=clone(published);
+      store.set(DRAFT_BACKUP_KEY,draft);
+      store.del(DRAFT_KEY);
+      staleDraft=draft;
+    }else{
+      state.doc=normalizeDoc(draft.doc);
+      state.pending=draft.pending||{};
+      toast(`Je niet-gepubliceerde wijzigingen${draft.savedAt?' van '+new Date(draft.savedAt).toLocaleString('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''} zijn teruggezet.`,'info',9000,{label:'Weggooien',run:discardDraft});
+    }
   }else{
     state.doc=clone(published);
     store.del(DRAFT_KEY);
@@ -794,6 +819,7 @@ async function init(){
   if(canListRepo())loadGithubImages().catch(()=>{});
   state.source=source;
   renderModeBanner();
+  if(staleDraft)offerStaleDraft(staleDraft);
   console.info('Slides geladen uit',source||'(leeg)');
 }
 
@@ -813,6 +839,30 @@ function renderModeBanner(){
     ?`<span>💻 Je hebt de beheerpagina <b>vanaf je computer</b> geopend. Slides en afbeeldingen komen van GitHub, dus je ziet hier wat er online staat. Let op: je eigen map wordt niet bijgewerkt, dus de index.html in die map loopt achter.</span>${online?`<a href="${esc(online)}admin.html" target="_blank" rel="noopener">Liever online werken →</a>`:''}`
     :`<span>💻 Je hebt de beheerpagina <b>vanaf je computer</b> geopend en hij is niet gekoppeld aan GitHub. Wat je hier verandert, staat pas op het scherm nadat je de bestanden zelf uploadt. Werk liefst online${online?` via <a href="${esc(online)}admin.html" target="_blank" rel="noopener">${esc(online)}admin.html</a>`:''}.</span>`;
   el.hidden=false;
+}
+/* Er stond een concept in deze browser dat gebaseerd is op een oudere versie. */
+function offerStaleDraft(draft){
+  const when=draft.savedAt?new Date(draft.savedAt).toLocaleString('nl-NL',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'een eerder moment';
+  const n=Array.isArray(draft.doc?.slides)?draft.doc.slides.length:'?';
+  const m=openModal({title:'Er staat een nieuwere versie online',body:`
+    <p>Je ziet nu de <b>nieuwste versie</b> (${slides().length} slides), precies zoals het kantinescherm hem toont.</p>
+    <p>In deze browser stond ook nog een <b>niet-gepubliceerd concept van ${esc(when)}</b> (${n} slides). Dat is gemaakt vóórdat de nieuwste versie online kwam, bijvoorbeeld via GitHub of een andere computer. Daarom is het niet automatisch teruggezet.</p>
+    <div class="notice warn">Zet het oude concept alleen terug als je zeker weet dat daar werk in zit dat je nog nodig hebt. Als je het daarna publiceert, overschrijft het de nieuwste versie.</div>`,
+    foot:`<button class="btn btn-light" data-r="old">Oud concept terugzetten</button><button class="btn btn-navy" data-r="new" autofocus>Nieuwste versie gebruiken</button>`});
+  m.foot.onclick=e=>{
+    const b=e.target.closest('[data-r]');if(!b)return;
+    m.close();
+    if(b.dataset.r==='old'){
+      change(()=>{state.doc=normalizeDoc(draft.doc);},{discrete:true,thumbs:'all',inspector:true});
+      state.pending=draft.pending||{};
+      if(!selected())state.selectedId=slides()[0]?.id||null;
+      collectKnownImages();afterChange({thumbs:'all',inspector:true});
+      toast('Oud concept teruggezet. Ongedaan maken kan met Ctrl+Z.','warn',8000);
+    }else{
+      store.del(DRAFT_BACKUP_KEY);
+      toast('Je werkt met de nieuwste versie.');
+    }
+  };
 }
 async function discardDraft(){
   const ok=await ask('Wijzigingen weggooien?','Alle wijzigingen die nog niet zijn gepubliceerd gaan verloren. De versie die nu op het scherm staat blijft gewoon staan.','Weggooien','danger');
@@ -2092,10 +2142,11 @@ async function loadGithubImages(){
 }
 async function testGithub(){
   const repo=await gh('');
-  const branch=cfg.branch||repo.default_branch;
+  let branch=cfg.branch||repo.default_branch,branchExists=true;
+  try{await gh(`/branches/${encPath(branch)}`);}catch(e){if(e.status===404){branchExists=false;branch=repo.default_branch;}else throw e;}
   let slidesFound=true;
   try{await gh(`/contents/${encPath(repoPath('slides.js'))}?ref=${encodeURIComponent(branch)}`);}catch(e){if(e.status===404)slidesFound=false;else throw e;}
-  return{repo,branch,slidesFound,canPush:repo.permissions?repo.permissions.push!==false:true};
+  return{repo,branch,branchExists,slidesFound,canPush:repo.permissions?repo.permissions.push!==false:true};
 }
 
 /* Eén commit met slides.js en alle nieuwe afbeeldingen (via de Git Data API). */
@@ -2290,8 +2341,11 @@ function openSettings(){
     out.innerHTML='<span class="spinner"></span> Testen…';
     try{
       const r=await testGithub();
-      if(!body.querySelector('#set-branch').value.trim())body.querySelector('#set-branch').value=r.branch;
-      out.innerHTML=`<span style="color:var(--green);font-weight:700">✓ Verbonden met ${esc(r.repo.full_name)}.</span> ${r.slidesFound?'slides.js gevonden.':'slides.js staat nog niet in de repository; die wordt aangemaakt bij de eerste keer publiceren.'}`;
+      const typed=body.querySelector('#set-branch').value.trim();
+      if(!r.branchExists){body.querySelector('#set-branch').value=r.repo.default_branch;cfg.branch=r.repo.default_branch;}
+      else if(!typed)body.querySelector('#set-branch').value=r.branch;
+      r.changed=!r.branchExists&&typed!==r.repo.default_branch;
+      out.innerHTML=`<span style="color:var(--green);font-weight:700">✓ Verbonden met ${esc(r.repo.full_name)}.</span> ${r.changed?`Branch aangepast naar <b>${esc(r.branch)}</b> (de branch “${esc(typed)}” bestaat niet). `:''}${r.slidesFound?'slides.js gevonden.':'slides.js staat nog niet in de repository; die wordt aangemaakt bij de eerste keer publiceren.'}`;
     }catch(e){out.innerHTML=`<span style="color:var(--red)">${esc(e.message)}</span>`;}
     finally{cfg=saved;}
   };
@@ -2309,6 +2363,7 @@ function openSettings(){
     m.close();
     renderInspectorKeepScroll();updateChrome();renderModeBanner();
     if(JSON.stringify(cfg)!==before&&hasGithub()){
+      await fixBranch();
       state.githubImagesLoaded=false;
       loadGithubImages().catch(()=>{});
       try{const r=await readSlidesFromGithub();if(r){state.publishedSha=r.sha;}}catch(err){toast(err.message,'err',8000);}
@@ -2336,6 +2391,18 @@ async function runChecks(){
     const online=pagesUrl();
     where(hasGithub()?'warn':'err',null,`Je hebt de beheerpagina <b>vanaf je computer</b> geopend. ${hasGithub()?'De slides komen van GitHub, maar de bestanden in je eigen map (index.html, slides.js, images) worden niet bijgewerkt. Kijk dus niet naar de index.html op je computer; die loopt achter.':'Hij is niet gekoppeld aan GitHub, dus wijzigingen komen pas op het scherm als je de bestanden zelf uploadt.'}${online?` Werk liefst online: <a href="${esc(online)}admin.html" target="_blank" rel="noopener">${esc(online)}admin.html</a>.`:''}`);
   }else where(hasGithub()?'ok':'warn',hasGithub()?`Online en gekoppeld aan ${cfg.owner}/${cfg.repo}. Publiceren zet alles direct op GitHub.`:'Online, maar nog niet gekoppeld aan GitHub (zie Instellingen). Publiceren gaat dan via downloaden en zelf uploaden.');
+
+  // 1b. Welke versie laat de beheerpagina zien?
+  const src=item('Welke versie laat de beheerpagina zien?');
+  src(state.source==='github'?'ok':'info',state.source==='github'
+    ?`De nieuwste versie rechtstreeks van GitHub (${cfg.owner}/${cfg.repo}, branch ${cfg.branch||'main'}): ${JSON.parse(state.publishedJson).slides.length} slides.`
+    :`De slides.js van ${location.protocol==='file:'?'de map op je computer':'de website'}: ${JSON.parse(state.publishedJson).slides.length} slides.${hasGithub()?'':' Koppel GitHub bij Instellingen, dan laadt de beheerpagina altijd de allernieuwste versie.'}`);
+  if(store.get(DRAFT_BACKUP_KEY)){
+    const li=document.createElement('li');
+    li.innerHTML='<span class="ci info">i</span><div><strong>Oud concept bewaard</strong><div class="cd">Er staat nog een oud, niet-gepubliceerd concept in deze browser. <button class="linkish" id="chk-old">Bekijken of weggooien…</button></div></div>';
+    list.append(li);
+    li.querySelector('#chk-old').onclick=()=>{m.close();offerStaleDraft(store.get(DRAFT_BACKUP_KEY));};
+  }
 
   // 2. Niet-gepubliceerde wijzigingen
   const draft=item('Niet-gepubliceerde wijzigingen');
