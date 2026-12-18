@@ -2,7 +2,7 @@
    VC PEELPUSH KANTINESCHERM — INHOUD VAN DE SLIDES
    Dit bestand wordt normaal automatisch geschreven door admin.html.
    Handmatig aanpassen mag, maar houd de opbouw (geldige JSON) intact.
-   Laatst bijgewerkt: 17-12-2026, 15:45:44
+   Laatst bijgewerkt: 18-12-2026, 10:28:57
    ===================================================================== */
 window.PEELPUSH_SLIDES = {
   "version": 1,
@@ -18,6 +18,305 @@ window.PEELPUSH_SLIDES = {
       "logo": "images/peelpush-logo.png",
       "image": "images/welkom-speler.png",
       "strokes": true
+    },
+    {
+      "id": "pp-partners",
+      "type": "mededeling",
+      "enabled": true,
+      "duration": 15,
+      "eyebrow": "ONZE PARTNERS",
+      "title": "Wij kopen bij\nonze partners",
+      "text": "",
+      "highlight": "U TOCH OOK?",
+      "image": ""
+    },
+    {
+      "id": "pp-rabobank",
+      "type": "sponsor",
+      "enabled": true,
+      "duration": 10,
+      "label": "",
+      "logo": "images/sponsor-rabobank.png",
+      "card": true,
+      "title": "BUSINESSPARTNER",
+      "text": ""
+    },
+    {
+      "id": "pp-daphne",
+      "type": "speler",
+      "enabled": true,
+      "duration": 12,
+      "eyebrow": "PEELPUSH · WAAR HELDEN SAMENKOMEN",
+      "title": "Daphne\nVerstappen",
+      "subtitle": "Dames 6",
+      "text": "",
+      "image": "images/held-daphne-verstappen.png"
+    },
+    {
+      "id": "s-sneeuwbal",
+      "type": "evenement",
+      "enabled": true,
+      "eyebrow": "Binnenkort...",
+      "title": "Sneeuwballen\ntournooi",
+      "text": "Wie pakt de eerste plaats?",
+      "details": "WO 30 DEC\n18:00\nDE KÖRREF",
+      "note": "Meld je aan voor 15 december!",
+      "image": "images/event-poster.jpeg"
+    },
+    {
+      "id": "pp-peel-en-maas",
+      "type": "sponsor",
+      "enabled": true,
+      "duration": 10,
+      "label": "",
+      "logo": "images/sponsor-gemeente-peel-en-maas.png",
+      "card": true,
+      "title": "PREMIUM BUSINESSPARTNER",
+      "text": ""
+    },
+    {
+      "id": "pp-webshop",
+      "type": "mededeling",
+      "enabled": true,
+      "duration": 15,
+      "eyebrow": "WEBSHOP",
+      "title": "Kleding kopen\nvan Peelpush?",
+      "text": "Ga naar www.peelpush.nl en klik onderaan de pagina op de banner Webshop.",
+      "highlight": "WWW.PEELPUSH.NL",
+      "image": ""
+    },
+    {
+      "id": "pp-henny",
+      "type": "speler",
+      "enabled": true,
+      "duration": 12,
+      "eyebrow": "PEELPUSH · WAAR HELDEN SAMENKOMEN",
+      "title": "Henny\nDriessen",
+      "subtitle": "Oud-voorzitter & Sponsorcommissie",
+      "text": "",
+      "image": "images/held-henny-driessen.png"
+    },
+    {
+      "id": "s-foto-h1",
+      "type": "foto",
+      "enabled": true,
+      "title": "Actie bij Peelpush",
+      "image": "images/foto_h1.jpg",
+      "caption": ""
+    },
+    {
+      "id": "pp-hangtafel",
+      "type": "sponsor",
+      "enabled": true,
+      "duration": 10,
+      "label": "",
+      "logo": "images/sponsor-dn-hangtafel.jpg",
+      "card": true,
+      "title": "PREMIUM BUSINESSPARTNER",
+      "text": ""
+    },
+    {
+      "id": "pp-negen",
+      "type": "sponsor",
+      "enabled": true,
+      "duration": 10,
+      "label": "",
+      "logo": "images/sponsor-negen.png",
+      "card": true,
+      "title": "MAATSCHAPPELIJK BUSINESSPARTNER",
+      "text": ""
+    },
+    {
+      "id": "s-mxss798pvt2r",
+      "type": "vrij",
+      "enabled": true,
+      "bg": "gradient",
+      "bgColor": "#002847",
+      "bgImage": "",
+      "strokes": false,
+      "elements": [
+        {
+          "id": "e-mxss798qaosk",
+          "kind": "text",
+          "x": 10,
+          "y": 34,
+          "w": 80,
+          "text": "Fijne feestdagen!",
+          "size": 110,
+          "font": "montserrat",
+          "color": "gold",
+          "weight": 900,
+          "upper": true,
+          "align": "center",
+          "bg": "none"
+        },
+        {
+          "id": "e-mxss7qb9so9b",
+          "kind": "text",
+          "x": 20,
+          "y": 47.8,
+          "w": 60,
+          "text": "Op naar een sportief 2027!",
+          "size": 60,
+          "font": "montserrat",
+          "color": "white",
+          "weight": 800,
+          "upper": false,
+          "align": "center",
+          "bg": "none"
+        },
+        {
+          "id": "e-mxssbwnpr1t6",
+          "kind": "image",
+          "x": -2.6,
+          "y": 42.5,
+          "w": 30,
+          "src": "images/kerstboom.png",
+          "frame": false,
+          "rounded": false,
+          "shadow": false,
+          "rot": -10
+        },
+        {
+          "id": "e-mxssd2c9oib2",
+          "kind": "image",
+          "x": 75,
+          "y": -8,
+          "w": 30,
+          "src": "images/vuurwerk.png",
+          "frame": false,
+          "rounded": false,
+          "shadow": false
+        }
+      ],
+      "until": "2027-01-01"
+    },
+    {
+      "id": "pp-sportbh",
+      "type": "sponsor",
+      "enabled": true,
+      "duration": 10,
+      "label": "",
+      "logo": "images/sponsor-sportbh-anita.jpg",
+      "card": false,
+      "title": "EREDIVISIE VOLLEYBAL VROUWEN",
+      "text": ""
+    },
+    {
+      "id": "s-speler",
+      "type": "speler",
+      "enabled": false,
+      "eyebrow": "SPELER VAN DE MAAND",
+      "title": "Gitte Janssen",
+      "subtitle": "Dames 3",
+      "text": "Gitte speelt in dames 3 en is de zus van Wessel. Oom Peter zit ook bij Peelpush, leuk hè!",
+      "image": "images/speler-van-de-maand.png"
+    },
+    {
+      "id": "s-uitslagen-dames",
+      "type": "uitslagen-dames",
+      "enabled": true,
+      "title": "Uitslagen Dames 1–8"
+    },
+    {
+      "id": "pp-jumbo",
+      "type": "sponsor",
+      "enabled": true,
+      "duration": 10,
+      "label": "",
+      "logo": "images/sponsor-jumbo-phicoop.png",
+      "card": false,
+      "title": "BUSINESSPARTNER & LOTERIJPARTNER DAMES 1",
+      "text": ""
+    },
+    {
+      "id": "pp-jumbo-bijbaan",
+      "type": "afbeelding",
+      "enabled": true,
+      "duration": 15,
+      "image": "images/jumbo-phicoop-bijbaan.jpg",
+      "fit": "contain",
+      "caption": ""
+    },
+    {
+      "id": "pp-provincie-limburg",
+      "type": "sponsor",
+      "enabled": true,
+      "duration": 10,
+      "label": "",
+      "logo": "images/sponsor-provincie-limburg.jpg",
+      "card": true,
+      "title": "PREMIUM BUSINESSPARTNER",
+      "text": ""
+    },
+    {
+      "id": "s-lindeboom",
+      "type": "sponsor",
+      "enabled": true,
+      "label": "PREMIUM BUSINESSPARTNER",
+      "logo": "images/lindeboom_logo.png",
+      "title": "Lindeboom — 't Bier van Hier",
+      "text": ""
+    },
+    {
+      "id": "pp-heere-van-meijel",
+      "type": "sponsor",
+      "enabled": true,
+      "duration": 10,
+      "label": "",
+      "logo": "images/sponsor-de-heere-van-meijel.png",
+      "card": false,
+      "title": "BUSINESSPARTNER",
+      "text": ""
+    },
+    {
+      "id": "pp-pleun",
+      "type": "speler",
+      "enabled": true,
+      "duration": 12,
+      "eyebrow": "PEELPUSH · WAAR HELDEN SAMENKOMEN",
+      "title": "Pleun\nde Leeuw",
+      "subtitle": "Meisjes A1 & ballenmeisje",
+      "text": "",
+      "image": "images/held-pleun-de-leeuw.png"
+    },
+    {
+      "id": "pp-sponsorkliks",
+      "type": "logowand",
+      "enabled": true,
+      "duration": 15,
+      "eyebrow": "SPONSORKLIKS",
+      "title": "Steun de club\nvia Sponsorkliks",
+      "text": "Doe je internetbestelling via Sponsorkliks en steun zo onze club. Vele bedrijven doen mee, zoals:",
+      "logos": [
+        "images/sponsorkliks-bol.jpg",
+        "images/sponsorkliks-coolblue.png",
+        "images/sponsorkliks-zalando.jpg",
+        "images/sponsorkliks-expedia.jpg",
+        "images/sponsorkliks-center-parcs.jpg",
+        "images/sponsorkliks-anwb.jpg",
+        "images/sponsorkliks-albelli.jpg",
+        "images/sponsorkliks-thuisbezorgd.jpg"
+      ]
+    },
+    {
+      "id": "s-foto-d1",
+      "type": "foto",
+      "enabled": true,
+      "title": "Actie bij Peelpush",
+      "image": "images/actiefoto_d1.jpg",
+      "caption": ""
+    },
+    {
+      "id": "pp-summa",
+      "type": "sponsor",
+      "enabled": true,
+      "duration": 10,
+      "label": "",
+      "logo": "images/sponsor-summa.png",
+      "card": true,
+      "title": "BUSINESSPARTNER",
+      "text": ""
     },
     {
       "id": "s-mxrmn9u0oefs",
@@ -246,240 +545,6 @@ window.PEELPUSH_SLIDES = {
           "shadow": false
         }
       ]
-    },
-    {
-      "id": "pp-partners",
-      "type": "mededeling",
-      "enabled": true,
-      "duration": 15,
-      "eyebrow": "ONZE PARTNERS",
-      "title": "Wij kopen bij\nonze partners",
-      "text": "",
-      "highlight": "U TOCH OOK?",
-      "image": ""
-    },
-    {
-      "id": "pp-rabobank",
-      "type": "sponsor",
-      "enabled": true,
-      "duration": 10,
-      "label": "",
-      "logo": "images/sponsor-rabobank.png",
-      "card": true,
-      "title": "BUSINESSPARTNER",
-      "text": ""
-    },
-    {
-      "id": "pp-daphne",
-      "type": "speler",
-      "enabled": true,
-      "duration": 12,
-      "eyebrow": "PEELPUSH · WAAR HELDEN SAMENKOMEN",
-      "title": "Daphne\nVerstappen",
-      "subtitle": "Dames 6",
-      "text": "",
-      "image": "images/held-daphne-verstappen.png"
-    },
-    {
-      "id": "s-sneeuwbal",
-      "type": "evenement",
-      "enabled": true,
-      "eyebrow": "Binnenkort...",
-      "title": "Sneeuwballen\ntournooi",
-      "text": "Wie pakt de eerste plaats?",
-      "details": "WO 30 DEC\n18:00\nDE KÖRREF",
-      "note": "Meld je aan voor 15 december!",
-      "image": "images/event-poster.jpeg"
-    },
-    {
-      "id": "pp-peel-en-maas",
-      "type": "sponsor",
-      "enabled": true,
-      "duration": 10,
-      "label": "",
-      "logo": "images/sponsor-gemeente-peel-en-maas.png",
-      "card": true,
-      "title": "PREMIUM BUSINESSPARTNER",
-      "text": ""
-    },
-    {
-      "id": "pp-webshop",
-      "type": "mededeling",
-      "enabled": true,
-      "duration": 15,
-      "eyebrow": "WEBSHOP",
-      "title": "Kleding kopen\nvan Peelpush?",
-      "text": "Ga naar www.peelpush.nl en klik onderaan de pagina op de banner Webshop.",
-      "highlight": "WWW.PEELPUSH.NL",
-      "image": ""
-    },
-    {
-      "id": "pp-henny",
-      "type": "speler",
-      "enabled": true,
-      "duration": 12,
-      "eyebrow": "PEELPUSH · WAAR HELDEN SAMENKOMEN",
-      "title": "Henny\nDriessen",
-      "subtitle": "Oud-voorzitter & Sponsorcommissie",
-      "text": "",
-      "image": "images/held-henny-driessen.png"
-    },
-    {
-      "id": "s-foto-h1",
-      "type": "foto",
-      "enabled": true,
-      "title": "Actie bij Peelpush",
-      "image": "images/foto_h1.jpg",
-      "caption": ""
-    },
-    {
-      "id": "pp-hangtafel",
-      "type": "sponsor",
-      "enabled": true,
-      "duration": 10,
-      "label": "",
-      "logo": "images/sponsor-dn-hangtafel.jpg",
-      "card": true,
-      "title": "PREMIUM BUSINESSPARTNER",
-      "text": ""
-    },
-    {
-      "id": "pp-negen",
-      "type": "sponsor",
-      "enabled": true,
-      "duration": 10,
-      "label": "",
-      "logo": "images/sponsor-negen.png",
-      "card": true,
-      "title": "MAATSCHAPPELIJK BUSINESSPARTNER",
-      "text": ""
-    },
-    {
-      "id": "pp-sportbh",
-      "type": "sponsor",
-      "enabled": true,
-      "duration": 10,
-      "label": "",
-      "logo": "images/sponsor-sportbh-anita.jpg",
-      "card": false,
-      "title": "EREDIVISIE VOLLEYBAL VROUWEN",
-      "text": ""
-    },
-    {
-      "id": "s-speler",
-      "type": "speler",
-      "enabled": false,
-      "eyebrow": "SPELER VAN DE MAAND",
-      "title": "Gitte Janssen",
-      "subtitle": "Dames 3",
-      "text": "Gitte speelt in dames 3 en is de zus van Wessel. Oom Peter zit ook bij Peelpush, leuk hè!",
-      "image": "images/speler-van-de-maand.png"
-    },
-    {
-      "id": "s-uitslagen-dames",
-      "type": "uitslagen-dames",
-      "enabled": true,
-      "title": "Uitslagen Dames 1–8"
-    },
-    {
-      "id": "pp-jumbo",
-      "type": "sponsor",
-      "enabled": true,
-      "duration": 10,
-      "label": "",
-      "logo": "images/sponsor-jumbo-phicoop.png",
-      "card": false,
-      "title": "BUSINESSPARTNER & LOTERIJPARTNER DAMES 1",
-      "text": ""
-    },
-    {
-      "id": "pp-jumbo-bijbaan",
-      "type": "afbeelding",
-      "enabled": true,
-      "duration": 15,
-      "image": "images/jumbo-phicoop-bijbaan.jpg",
-      "fit": "contain",
-      "caption": ""
-    },
-    {
-      "id": "pp-provincie-limburg",
-      "type": "sponsor",
-      "enabled": true,
-      "duration": 10,
-      "label": "",
-      "logo": "images/sponsor-provincie-limburg.jpg",
-      "card": true,
-      "title": "PREMIUM BUSINESSPARTNER",
-      "text": ""
-    },
-    {
-      "id": "s-lindeboom",
-      "type": "sponsor",
-      "enabled": true,
-      "label": "PREMIUM BUSINESSPARTNER",
-      "logo": "images/lindeboom_logo.png",
-      "title": "Lindeboom — 't Bier van Hier",
-      "text": ""
-    },
-    {
-      "id": "pp-heere-van-meijel",
-      "type": "sponsor",
-      "enabled": true,
-      "duration": 10,
-      "label": "",
-      "logo": "images/sponsor-de-heere-van-meijel.png",
-      "card": false,
-      "title": "BUSINESSPARTNER",
-      "text": ""
-    },
-    {
-      "id": "pp-pleun",
-      "type": "speler",
-      "enabled": true,
-      "duration": 12,
-      "eyebrow": "PEELPUSH · WAAR HELDEN SAMENKOMEN",
-      "title": "Pleun\nde Leeuw",
-      "subtitle": "Meisjes A1 & ballenmeisje",
-      "text": "",
-      "image": "images/held-pleun-de-leeuw.png"
-    },
-    {
-      "id": "pp-sponsorkliks",
-      "type": "logowand",
-      "enabled": true,
-      "duration": 15,
-      "eyebrow": "SPONSORKLIKS",
-      "title": "Steun de club\nvia Sponsorkliks",
-      "text": "Doe je internetbestelling via Sponsorkliks en steun zo onze club. Vele bedrijven doen mee, zoals:",
-      "logos": [
-        "images/sponsorkliks-bol.jpg",
-        "images/sponsorkliks-coolblue.png",
-        "images/sponsorkliks-zalando.jpg",
-        "images/sponsorkliks-expedia.jpg",
-        "images/sponsorkliks-center-parcs.jpg",
-        "images/sponsorkliks-anwb.jpg",
-        "images/sponsorkliks-albelli.jpg",
-        "images/sponsorkliks-thuisbezorgd.jpg"
-      ]
-    },
-    {
-      "id": "s-foto-d1",
-      "type": "foto",
-      "enabled": true,
-      "title": "Actie bij Peelpush",
-      "image": "images/actiefoto_d1.jpg",
-      "caption": ""
-    },
-    {
-      "id": "pp-summa",
-      "type": "sponsor",
-      "enabled": true,
-      "duration": 10,
-      "label": "",
-      "logo": "images/sponsor-summa.png",
-      "card": true,
-      "title": "BUSINESSPARTNER",
-      "text": ""
     },
     {
       "id": "pp-inova",
