@@ -2,7 +2,7 @@
    VC PEELPUSH KANTINESCHERM — INHOUD VAN DE SLIDES
    Dit bestand wordt normaal automatisch geschreven door admin.html.
    Handmatig aanpassen mag, maar houd de opbouw (geldige JSON) intact.
-   Laatst bijgewerkt: 18-12-2026, 11:24:19
+   Laatst bijgewerkt: 18-12-2026, 11:47:20
    ===================================================================== */
 window.PEELPUSH_SLIDES = {
   "version": 1,
@@ -61,7 +61,8 @@ window.PEELPUSH_SLIDES = {
       "text": "Wie pakt de eerste plaats?",
       "details": "WO 30 DEC\n18:00\nDE KÖRREF",
       "note": "Meld je aan voor 15 december!",
-      "image": "images/event-poster.jpeg"
+      "image": "images/event-poster.jpeg",
+      "until": "2026-12-31"
     },
     {
       "id": "pp-peel-en-maas",
@@ -728,6 +729,18 @@ window.PEELPUSH_SLIDES = {
       "card": true,
       "title": "MIZUNO-RETAILPARTNER",
       "text": ""
+    },
+    {
+      "id": "s-mxsuwbvp7g65",
+      "type": "evenement",
+      "enabled": true,
+      "eyebrow": "Binnenkort...",
+      "title": "Nieuwjaars\npubquiz",
+      "text": "Stel een team (6-8 personen) samen en meld je aan bij Sanne.janssen@peelpush.nl\nSolo aanmelden kan ook, we zorgen voor een plekje!",
+      "details": "ZA 8 JAN\n21:00\nDE KÖRREF",
+      "note": "",
+      "image": "images/2027.jpeg",
+      "until": "2027-01-08"
     },
     {
       "id": "pp-dames1-sponsoren",
